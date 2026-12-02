@@ -1,0 +1,68 @@
+name: PR gate
+
+# Reports on every pull request to main; it has no workflow-level path filter.
+# Each example has its own path-filtered workflow, more than one workflow can
+# call, so this job does not call them: it waits for the other workflow runs
+# that the pull request's commit started and requires the newest run of each
+# to succeed. A new workflow is included without changing this file.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-gate:
+    name: pr-gate
+    runs-on: ubuntu-latest
+    # Longer than the slowest example workflow, including its wait for a runner.
+    timeout-minutes: 120
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for the other workflows of this commit and require each to succeed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # One line per other workflow file that started for this commit, from
+          # its newest run (highest ID): status, conclusion, link and name.
+          list() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100" \
+              --jq '.workflow_runs[] | select((.path | startswith(".github/workflows/")) and .path != ".github/workflows/pr-gate.yml") | "\(.id) \(.path) \(.status) \(.conclusion // "none") \(.html_url) \(.name)"' |
+              sort -k2,2 -k1,1nr | awk '!seen[$2]++' | cut -d' ' -f3-
+          }
+          # Stop when two listings a minute apart are equal and every run in them
+          # has completed, so a run that starts late or is re-run is not missed.
+          previous='no listing yet'
+          while true; do
+            if runs=$(list); then
+              pending=$(grep -c -v '^completed ' <<<"$runs" || true)
+              if [[ "$runs" == "$previous" ]]; then
+                if [[ -z "$runs" || "$pending" == 0 ]]; then
+                  break
+                fi
+              fi
+              previous=$runs
+            else
+              echo 'Listing the workflow runs failed; trying again.'
+            fi
+            sleep 60
+          done
+          # Semgrep, Catalog and Integration tests run on every pull request.
+          if [[ -z "$runs" ]]; then
+            echo 'No other workflow run was found for this commit.'
+            exit 1
+          fi
+          failed=0
+          while read -r status conclusion url name; do
+            echo "$name: $conclusion (expected success) $url"
+            [[ "$conclusion" == success ]] || failed=1
+          done <<<"$runs"
+          exit "$failed"

@@ -332,6 +332,14 @@ physical-device scenarios establish different evidence. See the
 [implementation review](docs/independent-examples-review.md) for current results
 and open acceptance gaps.
 
+Every pull request to `main` also reports `pr-gate` from the
+[PR gate workflow](.github/workflows/pr-gate.yml). It waits for the other
+workflows that the pull request's commit started, including the path-filtered
+example workflows, and passes only when the newest run of each succeeded. It
+reads the runs instead of a list, so a new example workflow is included without
+changing it. Keep the `pr-gate` name and do not add a path filter to that
+workflow. After re-running a failed workflow, re-run `pr-gate` as well.
+
 `npm run test:integration` runs the existing independent Node API and integrated
 backend suites without installing the legacy workspace. First run
 `npm ci --prefix end-to-end/web-reference` to install the backend host and
