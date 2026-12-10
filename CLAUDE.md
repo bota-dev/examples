@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Claude Code entry point
 
 Read and follow [AGENTS.md](AGENTS.md), the canonical contributor instructions.
