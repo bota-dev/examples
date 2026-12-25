@@ -67,6 +67,7 @@ The app uses `@bota.dev/react-native-app-sdk@2.0.0-beta.27`.
 | The device lost its connection while pairing | Connect and pair again. If it kept the unfinished credential, the app clears it with a grant from your backend. |
 | "The backend did not answer" after the device was ready | Press **Finish pairing**. Nothing is cancelled, because the backend may have finished. |
 | The app closed before it finished | Pair again. The unfinished pairing ends by itself. |
+| "This device may hold recordings from someone else" | [Factory reset](https://docs.bota.dev/api-reference/devices/reset) the device, then pair again. |
 | Unpairing stopped halfway | Connect and press **Unpair** again. |
 
 ## Backend routes
@@ -76,7 +77,7 @@ Every request needs `Authorization: Bearer <APP_ACCESS_TOKEN>`.
 | Route | Body | Result |
 | --- | --- | --- |
 | `GET /api/devices?serial_number=` | | `state` is `available`, `yours` or `unavailable` |
-| `POST /api/pairings` | `serial_number`, `model`, `pk_d`, optional `firmware_version` | `pairing_id`, `credential_envelope`, `expires_at` |
+| `POST /api/pairings` | `serial_number`, `model`, `pk_d`, `has_credential`, optional `firmware_version` | `pairing_id`, `credential_envelope`, `expires_at` |
 | `POST /api/pairings/{id}/confirm` | | `state: "paired"` |
 | `POST /api/pairings/{id}/abort` | | `cancelled`, or `paired` if the confirm had already worked |
 | `POST /api/pairings/{id}/grant` | `nonce_d` | `grant_blob` to clear a credential left by an unfinished pairing |
@@ -92,6 +93,9 @@ does not save the credential.
 
 - **Replace the sign-in.** This example has one shared app token and one fixed end user.
   Take the end user from your own signed-in user, never from the request.
+- **Unpairing keeps the recordings on the device.** Factory reset a device before you give
+  it to another person. The backend refuses to clear a pairing it did not create for the
+  same user, but it cannot see recordings left on a device that is already unpaired.
 - **Run it behind HTTPS.** This server listens only on your own computer.
 - **Projects with factory verification** need a proof this example does not collect.
   See `factory_proof` in [Bind Device](https://docs.bota.dev/api-reference/devices/bind).

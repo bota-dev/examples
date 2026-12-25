@@ -117,12 +117,15 @@ export class BindingService {
     this.checkSerial(input?.serial_number);
     requireInput(MODELS.includes(input.model), 'Send the model read from the device.');
     requireInput(/^[0-9a-f]{128}$/.test(input.pk_d ?? ''), 'Send the public key read from the device.');
+    requireInput(typeof input.has_credential === 'boolean', 'Send whether the device already holds a credential.');
     requireInput(input.firmware_version === undefined ||
       (typeof input.firmware_version === 'string' && /^[\x21-\x7e]{1,32}$/.test(input.firmware_version)), 'Check the firmware version.');
     return this.exclusive(input.serial_number, async () => {
       const device = await this.findBySerial(input.serial_number) ?? await this.register(input);
       if (this.isMine(device)) fail(409, 'already_yours', 'This device is already paired with you. Unpair it first.');
       if (device.status !== 'unbound') fail(409, 'device_unavailable', 'This device is paired with someone else.');
+      // Check before saving anything, so a refused attempt never counts as an earlier pairing.
+      if (input.has_credential) this.requirePreviousPairing(device.id);
       let bound;
       try {
         // A new attempt replaces an unfinished one, so this step is safe to repeat.
@@ -197,10 +200,23 @@ export class BindingService {
     });
   }
 
-  /** The device may hold a credential from a pairing that never finished. This lets the SDK clear it. */
+  /**
+   * Clearing a credential keeps the recordings on the device. Allow it only when the last pairing
+   * recorded here was for this user. Otherwise the recordings may belong to someone else.
+   */
+  requirePreviousPairing(deviceId, currentId = null) {
+    const previous = this.db.prepare('SELECT end_user_id FROM pairings WHERE device_id=? AND id IS NOT ? ORDER BY rowid DESC LIMIT 1')
+      .get(deviceId, currentId);
+    if (previous?.end_user_id !== this.config.endUserId) {
+      fail(409, 'reset_required', 'This device may hold recordings from someone else. Factory reset it before pairing.');
+    }
+  }
+
+  /** The device may hold a credential from this user's earlier pairing. This lets the SDK clear it. */
   async pairingGrant(id, input) {
     const row = this.pairing(id);
     if (row.state !== 'prepared') fail(409, 'pairing_ended', 'This pairing is not open. Start again.');
+    this.requirePreviousPairing(row.device_id, id);
     const device = await this.getDevice(row.device_id);
     if (device.status !== 'unbound') fail(409, 'device_unavailable', 'This device is paired.');
     return this.grant(row.device_id, input);
