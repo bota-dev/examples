@@ -19,6 +19,8 @@
     "test:native-expo-signing": "node --test scripts/test-native-expo-signing.mjs"
   },
   "overrides": {
+    "zod@3": "4.6.7",
+    "css-select@5": "7.0.0",
     "query-string@7.1.3": {
       "decode-uri-component": "0.5.1"
     },

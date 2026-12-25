@@ -23,18 +23,30 @@ request permits the beta.19 release younger than the usual seven-day age floor;
 it does not waive that floor for unrelated dependencies. Native builds and
 actual decoder behavior remain separate evidence.
 
+## css-select and zod overrides
+
+The override `"css-select@5": "7.0.0"` moves react-native-svg's CSS helper to a release that uses the
+fixed domutils 4.1.x. Overriding domutils alone does not work: css-select 5 calls functions that
+domutils 4 no longer exports.
+
+The override `"zod@3": "4.6.7"` covers Expo's command-line tool, the only package here that asks for
+zod 3. It uses zod in two development-server schema files, which give the same results with both
+versions. Remove it with the first `@expo/cli` that no longer depends on zod (57.0.35 does not). The two
+standalone React Native clients carry the same zod override, and the example backend uses zod 4 directly.
+
 ## Development lint matcher boundaries
 
 The independent `end-to-end/recordings` and `end-to-end/web-reference` install
-roots use parent-specific overrides for
-[minimatch globparts amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249).
-Only `eslint@10.13.0`, `@eslint/config-array@0.23.5` and, in Web,
-`@typescript-eslint/typescript-estree@8.72.0` resolve minimatch **11.0.1** with
-`@isaacs/nonrecursive-glob-match` **1.0.1**. Both permissively licensed releases
-are older than seven days; their official npm archive integrities were verified.
-The helper pin prevents ordinary installs selecting a newer unreviewed release.
+roots keep a fixed matcher for
+[minimatch globparts amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+and its follow-up [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw):
+minimatch **11.0.15** with `@isaacs/nonrecursive-glob-match` **1.1.4**. Both are
+permissively licensed. Since `eslint@10.17.0`, `@eslint/config-array@0.23.7` and
+`@typescript-eslint/typescript-estree@8.76.0`, the lint parents admit this matcher
+themselves. A root on those parents needs no override; the frozen lock selects the
+exact releases. A root still on `eslint@10.13.0` keeps its parent-specific overrides,
+which cross that parent's declared 10.x range, until it is updated.
 
-These overrides deliberately cross the parents' declared 10.x matcher ranges.
 Each install root keeps its own mandatory regression suite in its existing test
 chain. Backend lint-tool fixtures live in `scripts/test-eslint-globs.mjs`, outside
 portable `contracts/` discovery; the all-source integration job needs only the Web
