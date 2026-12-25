@@ -23,6 +23,17 @@ request permits the beta.19 release younger than the usual seven-day age floor;
 it does not waive that floor for unrelated dependencies. Native builds and
 actual decoder behavior remain separate evidence.
 
+## css-select and zod overrides
+
+The override `"css-select@5": "7.0.0"` moves react-native-svg's CSS helper to a release that uses the
+fixed domutils 4.1.x. Overriding domutils alone does not work: css-select 5 calls functions that
+domutils 4 no longer exports.
+
+The override `"zod@3": "4.6.7"` covers Expo's command-line tool, the only package here that asks for
+zod 3. It uses zod in two development-server schema files, which give the same results with both
+versions. Remove it with the first `@expo/cli` that no longer depends on zod (57.0.35 does not). The two
+standalone React Native clients carry the same zod override, and the example backend uses zod 4 directly.
+
 ## Development lint matcher boundaries
 
 The independent `end-to-end/recordings` and `end-to-end/web-reference` install
