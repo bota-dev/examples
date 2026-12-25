@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { BindingService, readConfig } from './binding.mjs';
 import { createApp } from './server.mjs';
@@ -12,7 +13,7 @@ const SERIAL = 'SN-2025-001234';
 const PK = 'ab'.repeat(64);
 const NONCE = '0f'.repeat(16);
 const ENVELOPE = 'opaque-encrypted-credential';
-const start = { serial_number: SERIAL, model: 'bota_pin', pk_d: PK, firmware_version: '1.2.0' };
+const start = { serial_number: SERIAL, model: 'bota_pin', pk_d: PK, has_credential: false, firmware_version: '1.2.0' };
 
 /** A small Bota API that follows the public bind, confirm, abort and unbind pages. */
 function fakeBota() {
@@ -178,8 +179,25 @@ test("another user's or project's device is refused without a bind", async (t) =
   assert.ok(!f.state.calls.some((call) => /bind$|grant$/.test(call.path)));
 });
 
+test('a credential from someone else is never cleared, however often the app tries', async (t) => {
+  const f = await setup(t);
+  const paired = { ...start, has_credential: true };
+  const refused = async () => assert.equal((await f.call('POST', '/api/pairings', paired)).body.error.code, 'reset_required');
+  await refused();
+  await refused();
+  assert.equal((await f.call('POST', `${await pair(f)}/grant`, { nonce_d: NONCE })).body.error.code, 'reset_required');
+  assert.equal((await f.call('POST', '/api/pairings', paired)).status, 200); // Left by the unfinished pairing above.
+  const other = new DatabaseSync(f.database);
+  other.exec("INSERT INTO pairings VALUES ('other','eu_other','dev_abc123','sk_other','confirmed')");
+  other.close();
+  await refused();
+  await refused();
+  assert.ok(!f.state.calls.some((call) => call.path.endsWith('/deprovision-grant')));
+});
+
 test('a grant needs an open pairing or an owned device, and unpairing allows a new pairing', async (t) => {
   const f = await setup(t);
+  await pair(f);
   const path = await pair(f);
   assert.deepEqual((await f.call('POST', `${path}/grant`, { nonce_d: NONCE })).body, { grant_blob: `grant-for-${NONCE}` });
   assert.equal((await f.call('POST', `${path}/grant`, { nonce_d: 'short' })).status, 400);
@@ -204,7 +222,7 @@ test('a lost unpair answer is safe to repeat', async (t) => {
 test('requests need the app token and valid device readings', async (t) => {
   const f = await setup(t);
   assert.equal((await f.call('POST', '/api/pairings', start, 'wrong')).status, 401);
-  for (const change of [{ serial_number: 'a/b?c=d' }, { model: 'other' }, { pk_d: PK.toUpperCase() }, { firmware_version: 'x'.repeat(33) }]) {
+  for (const change of [{ serial_number: 'a/b?c=d' }, { model: 'other' }, { pk_d: PK.toUpperCase() }, { firmware_version: 'x'.repeat(33) }, { has_credential: undefined }]) {
     assert.equal((await f.call('POST', '/api/pairings', { ...start, ...change })).status, 400);
   }
   assert.equal((await f.call('POST', '/api/unknown')).status, 404);

@@ -39,8 +39,8 @@ test('pairing confirms only after the device stored the unchanged credential', a
   const f = setup({ start: (body) => { sent = body; return { pairing_id: 'p1', credential_envelope: 'opaque' }; },
     provisionEnvelope: (_device, envelope, environment) => assert.deepEqual([envelope, environment], ['opaque', 'production']) });
   await pair(f.devices, f.backend, device, noWait);
-  assert.deepEqual(f.log, ['device.readPublicKey', 'backend.start', 'device.provisionEnvelope', 'backend.confirm']);
-  assert.deepEqual(sent, { serial_number: 'SN-2025-001234', model: 'bota_pin', pk_d: 'ab'.repeat(64), firmware_version: '1.2.0' });
+  assert.deepEqual(f.log, ['device.readPublicKey', 'device.isProvisioned', 'backend.start', 'device.provisionEnvelope', 'backend.confirm']);
+  assert.deepEqual(sent, { serial_number: 'SN-2025-001234', model: 'bota_pin', pk_d: 'ab'.repeat(64), has_credential: true, firmware_version: '1.2.0' });
 });
 
 test('a device that did not store the credential cancels the pairing, even if the cancel fails', async () => {

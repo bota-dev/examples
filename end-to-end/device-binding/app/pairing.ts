@@ -50,8 +50,10 @@ export async function pair<C extends Connected>(devices: Devices<never, C>, back
   if (!model) throw new Error('This example does not support this device model.');
   const publicKey = await devices.readPublicKey(device);
   if (!publicKey) throw new Error('This device has no public key. Update its firmware.');
+  // The backend refuses a device that may still hold someone else's recordings.
+  const hasCredential = await devices.isProvisioned(device);
   const started = await repeat(() => backend.start({
-    serial_number: device.serialNumber, model, pk_d: publicKey,
+    serial_number: device.serialNumber, model, pk_d: publicKey, has_credential: hasCredential,
     ...(device.firmwareVersion ? { firmware_version: device.firmwareVersion } : {}),
   }), wait);
   try {

@@ -43,7 +43,7 @@ export function createBackend(address: string, appToken: string, fetchImpl: type
 
   return {
     lookup: (serial: string) => call<Ownership>('GET', `/api/devices?serial_number=${encodeURIComponent(serial)}`),
-    start: (device: { serial_number: string; model: string; pk_d: string; firmware_version?: string }) =>
+    start: (device: { serial_number: string; model: string; pk_d: string; has_credential: boolean; firmware_version?: string }) =>
       call<StartedPairing>('POST', '/api/pairings', device),
     confirm: (pairingId: string) => call('POST', `/api/pairings/${pairingId}/confirm`),
     abort: (pairingId: string) => call('POST', `/api/pairings/${pairingId}/abort`),
