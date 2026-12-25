@@ -1,9 +1,0 @@
-{
-  "enabledPlugins": {
-  },
-  "enabledMcpjsonServers": [
-    "shadcn",
-    "expo"
-  ],
-  "enableAllProjectMcpServers": true
-}

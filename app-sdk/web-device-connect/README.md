@@ -19,15 +19,13 @@ license scan and the Vite/WASM production build pass locally on Node 22.23.2 /
 Windows. [Hosted frozen/tests/types/build](https://github.com/bota-dev/examples/actions/runs/39521265114)
 also pass at `aa726e3`; physical browser Bluetooth remains unverified.
 
-This root also pins **Vite 7.3.7**, the reviewed compatible security patch for
-the retained 7.3.6 development tool. Anonymous registry/archive verification
-confirms MIT, publication on October 6 and the same dependency/peer/engine graph.
-Only the SDK and Vite package tuples change; every other lock entry stays fixed.
-The patch addresses the launch-editor [Windows escaping issue](https://github.com/vitejs/launch-editor/security/advisories/GHSA-698v-4r3x-3vcv),
+This root also pins **Vite 7.3.8**, a compatible MIT patch published on
+November 9. Only the Vite package entry changes from 7.3.7; its dependency, peer
+and engine graph is the same. The earlier 7.3.7 patch addressed the launch-editor [Windows escaping issue](https://github.com/vitejs/launch-editor/security/advisories/GHSA-698v-4r3x-3vcv),
 [editor argument issue](https://github.com/vitejs/launch-editor/security/advisories/GHSA-r825-w8mm-5pxw)
 and [Windows path-check bypass](https://github.com/vitejs/launch-editor/security/advisories/GHSA-587h-7wmj-h5pm).
-Before the patch npm reported one high Vite package finding; the new frozen
-install reports zero vulnerabilities. No advisory exploit, editor command,
+Before 7.3.7 npm reported one high Vite package finding; the frozen install then
+reported zero vulnerabilities. No advisory exploit, editor command,
 physical pairing or hardware status request is executed by these checks.
 
 **Historical checks, October 14, 2026, beta.18:** frozen installation, 15 local tests
