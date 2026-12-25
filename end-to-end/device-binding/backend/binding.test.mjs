@@ -206,6 +206,6 @@ test('settings are checked before the server starts', () => {
   assert.equal(readConfig(good).apiBase, 'https://api.bota.dev/v1');
   for (const [name, value] of [['BOTA_API_BASE_URL', 'http://api.example.com/v1'], ['BOTA_API_KEY', ''], ['BOTA_END_USER_ID', 'user'],
     ['APP_ACCESS_TOKEN', 'short'], ['APP_ACCESS_TOKEN', `sk_test_${'x'.repeat(40)}`]]) {
-    assert.throws(() => readConfig({ ...good, [name]: value }), new RegExp(name));
+    assert.throws(() => readConfig({ ...good, [name]: value }), { message: `Check ${name} in .env.` });
   }
 });
