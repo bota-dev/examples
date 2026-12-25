@@ -191,6 +191,16 @@ test('a grant needs an open pairing or an owned device, and unpairing allows a n
   assert.equal((await f.call('POST', `${await pair(f)}/confirm`)).body.binding_generation, 2);
 });
 
+test('a lost unpair answer is safe to repeat', async (t) => {
+  const f = await setup(t);
+  await f.call('POST', `${await pair(f)}/confirm`);
+  f.state.lose = /unbind$/;
+  assert.equal((await f.call('POST', '/api/devices/dev_abc123/unpair')).body.error.code, 'outcome_unknown');
+  assert.deepEqual((await f.call('POST', '/api/devices/dev_abc123/unpair')).body, { state: 'unpaired' });
+  assert.equal((await f.call('POST', '/api/devices/dev_abc123/grant', { nonce_d: NONCE })).body.error.code, 'already_unpaired');
+  assert.equal(f.state.calls.filter((call) => call.path.endsWith('/unbind')).length, 1);
+});
+
 test('requests need the app token and valid device readings', async (t) => {
   const f = await setup(t);
   assert.equal((await f.call('POST', '/api/pairings', start, 'wrong')).status, 401);

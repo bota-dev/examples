@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Bota Binding Example",
+    "slug": "bota-binding-example",
+    "version": "1.0.0",
+    "platforms": ["android", "ios"],
+    "ios": {
+      "bundleIdentifier": "dev.bota.examples.binding",
+      "infoPlist": { "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true } }
+    },
+    "android": {
+      "package": "dev.bota.examples.binding",
+      "permissions": ["BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "ACCESS_FINE_LOCATION"]
+    },
+    "plugins": [
+      ["react-native-ble-plx", { "bluetoothAlwaysPermission": "Find and pair your Bota device." }],
+      ["expo-build-properties", {
+        "android": { "minSdkVersion": 26, "usesCleartextTraffic": true },
+        "ios": { "deploymentTarget": "16.4" }
+      }]
+    ]
+  }
+}

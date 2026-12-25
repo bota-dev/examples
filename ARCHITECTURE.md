@@ -90,7 +90,7 @@ quickstarts still install independently:
 | [Mobile compatibility root](end-to-end/react-native-recording-sync/README.md) | Retains backend/setup and original journals; links to Android/iOS RN and Flutter clients. Shared ordinary upload/playback retains existing cookie/Bearer adapters. |
 | [React Native](end-to-end/recordings/clients/react-native/README.md) | Complete relocated install root; common cloud-content flow plus optional public-SDK encrypted-v2 sync for an already-provisioned device. Broader binding/recovery and physical acceptance remain separate. |
 | [Flutter](end-to-end/recordings/clients/flutter/README.md) | Android/iOS hosts with ordinary import/playback, cloud-content flow and secondary connection/status. The selected public facade does not supply this sample's encrypted-upload host workflow. |
-| [Device binding](end-to-end/device-binding/README.md) | Separate small backend: register, prepare, confirm, cancel and unpair with encrypted credential delivery. It keeps attempt IDs in its own SQLite file and shares no code or journal with the recording apps |
+| [Device binding](end-to-end/device-binding/README.md) | React Native app and separate small backend: register, prepare, confirm, cancel and unpair with encrypted credential delivery. The app uses the SDK `/runtime` entry with secure Bluetooth. The backend keeps attempt IDs in its own SQLite file. Nothing is shared with the recording apps |
 | [Kotlin](end-to-end/recordings/clients/android-kotlin/README.md) / [Swift](end-to-end/recordings/clients/apple-swift/README.md) | Independent native Android and iOS/macOS GET-only cloud readers. Local sample or live library/detail/transcript/general notes; no Bota SDK or write operations. |
 | [Focused catalog](README.md#example-catalog) | Independent API and platform SDK recipes, with their own scope and evidence. Connection/catalog samples do not establish complete app parity. |
 | [Legacy workspace](docs/app-sdk-migration.md) | Existing `apps/` and root npm commands remain until replacement gates pass. Its native compatibility path pins beta.19 with app/runtime 0.5.0; dependency guards remain. Its unauthenticated backend is local-only and raw-token provisioning does not meet the target binding contract. |
@@ -113,11 +113,11 @@ origin, using combined `PORT=8787` with matching `APP_ORIGIN` where applicable,
 rather than resetting journals or rewriting capture scope. Fresh cloud setup
 may explicitly select `5173`. Folder relocation adds no SDK capability.
 The seven device starters and the legacy app pin exact public beta.19, the React
-Native recording app beta.20, the Flutter recording app beta.21 and the optional
-Web recording-app device integration beta.22. They install independently. The
+Native recording app beta.20, the Flutter recording app beta.21, the optional
+Web recording-app device integration beta.22 and the device binding app beta.27. They install independently. The
 [current adoption review](docs/design-reviews/2026-10-20-sdk19-catalog-ios.md)
 records package and host checks. RN retains its native-workflow compatibility
-factory; generated-JS `/runtime` adoption is separate. Swift and Flutter supply
+factory; only the device binding app uses the generated-JS `/runtime` entry. Swift and Flutter supply
 iOS connection/status, and Swift also hosts the metadata catalog on iOS/macOS;
 RN iOS provides the cloud recording app with no custom
 device upload host. Native Windows SDK availability is planned upstream and requires public-contract

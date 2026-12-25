@@ -207,7 +207,8 @@ export class BindingService {
   }
 
   async deviceGrant(id, input) {
-    await this.requireMine(id);
+    const device = await this.requireMine(id);
+    if (device.status === 'unbound') fail(409, 'already_unpaired', 'This device is already unpaired.');
     return this.grant(id, input);
   }
 
@@ -223,13 +224,15 @@ export class BindingService {
     let device;
     try { device = await this.getDevice(id); }
     catch (error) { if (error.botaStatus !== 404) throw error; }
-    if (!device || !this.isMine(device)) fail(404, 'not_found', 'This device is not paired with you.');
+    if (device && this.isMine(device)) return device;
+    const known = this.db.prepare('SELECT 1 FROM pairings WHERE device_id=? AND end_user_id=?').get(id, this.config.endUserId);
+    return known && device?.status === 'unbound' ? device : fail(404, 'not_found', 'This device is not paired with you.');
   }
 
-  /** Call this after the device reports that it cleared its pairing. Recordings are kept. */
+  /** Call this after the device reports that it cleared its pairing. Recordings are kept. Safe to repeat. */
   async unpair(id) {
     return this.exclusive(id, async () => {
-      await this.requireMine(id);
+      if ((await this.requireMine(id)).status === 'unbound') return { state: 'unpaired' };
       const device = await this.bota('POST', `/devices/${id}/unbind`);
       requireAnswer(device?.id === id && device.status === 'unbound');
       return { state: 'unpaired' };

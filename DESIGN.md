@@ -143,8 +143,8 @@ production account product or forced cross-platform consumer-app parity is neede
 
 Keep SDK capability, implemented host and verification as separate facts.
 The seven device starters and the legacy app use exact public beta.19, the React
-Native recording app beta.20, the Flutter recording app beta.21 and the optional
-Web app integration beta.22. Legacy `apps/` retains
+Native recording app beta.20, the Flutter recording app beta.21, the optional
+Web app integration beta.22 and the device binding app beta.27. Legacy `apps/` retains
 compatibility code with its local-only authentication/provisioning limits.
 The [SDK adoption review](docs/design-reviews/2026-10-14-beta18-sdk-adoption.md)
 separates package/build checks from physical acceptance and generated-JS migration.

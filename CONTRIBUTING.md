@@ -100,8 +100,8 @@ API/App SDK quickstarts remain self-contained. No mass move/deletion is needed. 
   admitting a replacement session. Preserve the selected example's recovery limits.
 - Keep exact public SDK pins. The seven device starters and the legacy app
   pin beta.19, the React Native recording app beta.20, the Flutter recording app
-  beta.21 and the optional Web recording-app integration beta.22. The Kotlin/Swift
-  cloud readers have no Bota SDK dependency. A version bump supplies neither
+  beta.21, the optional Web recording-app integration beta.22 and the device
+  binding app beta.27. The Kotlin/Swift cloud readers have no Bota SDK dependency. A version bump supplies neither
   a missing host nor physical acceptance.
 - Keep lifecycle scripts enabled and preserve required postinstall/security-test
   chains. See [dependency security](DEPENDENCY_SECURITY.md) before changing locks,
