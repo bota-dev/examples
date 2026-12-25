@@ -152,19 +152,9 @@ and [Encrypted Upload v2](https://docs.bota.dev/api-reference/uploads/encrypted-
 reviewed at documentation source `76b0a4f`. Repository requirements are in
 [ARCHITECTURE.md](../../ARCHITECTURE.md). Neither source proves deployment.
 
-Maintainer-only backend review at `1ac67c92` covered
-[`devices/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/devices/index.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts)
-and [`definitions/upload-security.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/upload-security.ts).
-Both read scopes are enforced on their respective routes, and the child section
-controller resolves against the authenticated expected project. Privileged
+Both read scopes are required on their respective routes. Privileged
 security rollout/write permissions are separate and unused here.
 
-The [Hierarchical Configuration design](https://github.com/bota-dev/internal-docs/blob/main/Hierarchical%20Configuration%20Management%20Design.md)
-and [Encrypted Upload v2 policy design](https://github.com/bota-dev/internal-docs/blob/main/device/Encrypted-Upload-v2.md#6-backend-downgrade-policy)
-require strictest-policy resolution and separate desired/applied enforcement;
-[Upload Management](https://github.com/bota-dev/internal-docs/blob/main/device/Upload-Management.md)
-separates cloud commitment from signed-receipt device cleanup. These private
-references are optional maintainer evidence, not runtime prerequisites. This
-example closes no platform enforcement, upload integrity or deletion gate.
+The strictest policy in the hierarchy applies, and the desired policy is separate
+from what a device enforces. A cloud upload alone does not permit device cleanup;
+that needs a signed receipt. This example closes no platform enforcement, upload integrity or deletion gate.

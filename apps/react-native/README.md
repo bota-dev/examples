@@ -1,5 +1,10 @@
 # Bota Example Mobile App
 
+> **Legacy example: the device binding flow is retired.** It expects a plaintext
+> device token, which [Bind Device](https://docs.bota.dev/api-reference/devices/bind)
+> no longer returns. Do not copy this flow into a new app. Start from the
+> [current examples](../../README.md#start-with-bota-recordings) instead.
+
 Expo 57 app demonstrating `@bota.dev/react-native-app-sdk@2.0.0-beta.19`
 (beta) with the existing local example backend. App/native runtime: 0.5.0.
 

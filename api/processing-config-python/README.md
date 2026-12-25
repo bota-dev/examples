@@ -68,7 +68,8 @@ All four resolved features must include actual boolean enabled flags:
 `auto_transcription`, `auto_summary`, `auto_embedding` and `auto_enhancement`.
 The output is explicitly named `selected_processing`. It may also include:
 
-- ASR provider: `whisper`, `deepgram`, `assemblyai` or `elevenlabs`.
+- ASR provider: `deepgram`, `assemblyai`, `elevenlabs` or `whisper`. `whisper`
+  is retired, but a saved setting can still contain it.
 - Summary provider: `gemini`, `openai` or `claude`.
 - Enhancement provider: `cleanvoice`.
 - Summary template: the documented built-ins `general_notes`, `sales_call`,
@@ -151,19 +152,12 @@ repository architecture with this implementation on **2026-10-08**:
 Review basis: [repository architecture](../../ARCHITECTURE.md),
 [Hierarchical Configuration](https://docs.bota.dev/guides/hierarchical-config),
 [Auto-Processing](https://docs.bota.dev/guides/auto-processing),
-and public [OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+and public [OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
 `/devices/{id}/config/{section}` and `ProcessingConfig` schemas.
 The reviewed documentation checkout was `67509d10`.
 
-Read-only backend source inspection at `1ac67c92` covered
-[`devices/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/devices/index.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts)
-and [`definitions/processing.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/processing.ts).
-These private maintainer references are optional review evidence, not runtime
-or reader prerequisites. Neither checkout establishes deployed compatibility.
 The public `ProcessingConfig` string-only ASR/summary provider declarations
-omit null values accepted by the reviewed backend; this example tolerates null
-as no explicit selection. No processing language field appears in the reviewed
-public/backend processing schema, so the projection omits it. Unknown merged
+omit null values; this example tolerates null as no explicit selection. No
+processing language field appears in the public processing schema, so the
+projection omits it. Unknown merged
 fields are ignored rather than treated as safe public output.

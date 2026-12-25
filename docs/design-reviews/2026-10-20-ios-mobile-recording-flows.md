@@ -105,7 +105,7 @@ This qualifies compilation/linking, not Bluetooth permission or physical identit
 | [Flutter connection](https://github.com/bota-dev/examples/actions/runs/39514738797) | `4d79085e018c0569a00553b1b0164f684a28a56e` | Android APK, iOS simulator and unsigned iOS device builds pass |
 
 Public example cards/changelog are pushed in docs source
-[`a15b8b1`](https://github.com/bota-dev/docs/commit/a15b8b1ba892642a2d999d78ab177dd8cbe7f33a).
+`a15b8b1`.
 Both affected pages compile as MDX locally; production docs delivery is separate.
 
 The [first RN iOS job](https://github.com/bota-dev/examples/actions/runs/39514848145/job/118944430329)

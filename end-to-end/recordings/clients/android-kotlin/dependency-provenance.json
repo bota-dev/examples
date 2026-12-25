@@ -134,79 +134,79 @@
       "licenseSourceSha256": "41b6e78c1b0d11bc99de795390df9e4ece64dc113f482d6e308f1b7a421c1d30"
     },
     {
-      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-bom:1.12.0",
-      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-bom/1.12.0/kotlinx-serialization-bom-1.12.0.pom",
-      "pomSha256": "923d2c3d93ced44b3d4545150bc428808bcde086af56fbbc611853c424feef39",
-      "publishedAt": "2026-10-19T18:21:41Z",
+      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-bom:1.13.0",
+      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-bom/1.13.0/kotlinx-serialization-bom-1.13.0.pom",
+      "pomSha256": "4f8e55ba312f3ea93723e2337a3f2c3b2d27a66e715d225fa1ed5520f2f0bed0",
+      "publishedAt": "2026-11-11T18:45:19Z",
       "publicationEvidence": "Public Central POM Last-Modified timestamp",
       "license": "Apache-2.0",
       "pomLicenseNames": [
         "Apache-2.0"
       ],
-      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-bom/1.12.0/kotlinx-serialization-bom-1.12.0.pom",
-      "licenseSourceSha256": "923d2c3d93ced44b3d4545150bc428808bcde086af56fbbc611853c424feef39",
+      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-bom/1.13.0/kotlinx-serialization-bom-1.13.0.pom",
+      "licenseSourceSha256": "4f8e55ba312f3ea93723e2337a3f2c3b2d27a66e715d225fa1ed5520f2f0bed0",
       "bundledNotices": []
     },
     {
-      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.12.0",
-      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.12.0/kotlinx-serialization-core-jvm-1.12.0.pom",
-      "pomSha256": "16483c676ede344e09addfecb4b228238aa8ebd111eef201bbe9e490c0c6e384",
-      "publishedAt": "2026-10-19T18:21:42Z",
+      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.13.0/kotlinx-serialization-core-jvm-1.13.0.pom",
+      "pomSha256": "2145edca7a506739e416622a87e886499ac7ee02af913382968643e4a47be059",
+      "publishedAt": "2026-11-11T18:45:19Z",
       "publicationEvidence": "Public Central POM Last-Modified timestamp",
       "license": "Apache-2.0",
       "pomLicenseNames": [
         "Apache-2.0"
       ],
-      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.12.0/kotlinx-serialization-core-jvm-1.12.0.pom",
-      "licenseSourceSha256": "16483c676ede344e09addfecb4b228238aa8ebd111eef201bbe9e490c0c6e384",
+      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.13.0/kotlinx-serialization-core-jvm-1.13.0.pom",
+      "licenseSourceSha256": "2145edca7a506739e416622a87e886499ac7ee02af913382968643e4a47be059",
       "bundledNotices": [],
-      "artifactUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.12.0/kotlinx-serialization-core-jvm-1.12.0.jar",
-      "sha256": "bcfddcac76159058ba0953af05938c17111d238cd41be7191874656454d62f1a",
-      "publishedSha1": "60e7a99e653c96101a80f817b57bf698e40bf66c"
+      "artifactUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.13.0/kotlinx-serialization-core-jvm-1.13.0.jar",
+      "sha256": "db2eb98f585a408970ce726af9dfbaccbdfe5df498ccd9dba9918d208974302d",
+      "publishedSha1": "cc5dbade7ca684dbd2cf8d19926ea054bd36b429"
     },
     {
-      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core:1.12.0",
-      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core/1.12.0/kotlinx-serialization-core-1.12.0.pom",
-      "pomSha256": "fb4a9f16bd9b6f6ec5f5bd5524153fac1580c2dd0d1390433b5091e27e3d664b",
-      "publishedAt": "2026-10-19T18:21:42Z",
+      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0",
+      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core/1.13.0/kotlinx-serialization-core-1.13.0.pom",
+      "pomSha256": "1acbf8ab3b4318b0204020425f93e8c9d553cdd070f5175cd8f7d26a7e6c1878",
+      "publishedAt": "2026-11-11T18:45:19Z",
       "publicationEvidence": "Public Central POM Last-Modified timestamp",
       "license": "Apache-2.0",
       "pomLicenseNames": [
         "Apache-2.0"
       ],
-      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core/1.12.0/kotlinx-serialization-core-1.12.0.pom",
-      "licenseSourceSha256": "fb4a9f16bd9b6f6ec5f5bd5524153fac1580c2dd0d1390433b5091e27e3d664b",
+      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core/1.13.0/kotlinx-serialization-core-1.13.0.pom",
+      "licenseSourceSha256": "1acbf8ab3b4318b0204020425f93e8c9d553cdd070f5175cd8f7d26a7e6c1878",
       "bundledNotices": []
     },
     {
-      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.12.0",
-      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.12.0/kotlinx-serialization-json-jvm-1.12.0.pom",
-      "pomSha256": "4965002d7bc71f7a2db201f07d30c579ff12f20a050f7b307d3e2a2b12d3ded7",
-      "publishedAt": "2026-10-19T18:21:43Z",
+      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0",
+      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.13.0/kotlinx-serialization-json-jvm-1.13.0.pom",
+      "pomSha256": "cb769e5c57727986cbe30042ba3496dea24a120e61909e43dea9d5f892bb590e",
+      "publishedAt": "2026-11-11T18:45:20Z",
       "publicationEvidence": "Public Central POM Last-Modified timestamp",
       "license": "Apache-2.0",
       "pomLicenseNames": [
         "Apache-2.0"
       ],
-      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.12.0/kotlinx-serialization-json-jvm-1.12.0.pom",
-      "licenseSourceSha256": "4965002d7bc71f7a2db201f07d30c579ff12f20a050f7b307d3e2a2b12d3ded7",
+      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.13.0/kotlinx-serialization-json-jvm-1.13.0.pom",
+      "licenseSourceSha256": "cb769e5c57727986cbe30042ba3496dea24a120e61909e43dea9d5f892bb590e",
       "bundledNotices": [],
-      "artifactUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.12.0/kotlinx-serialization-json-jvm-1.12.0.jar",
-      "sha256": "879eb73e46cb63253ab0fa7cca4448f5c96bca1a16ff377abcb71ebab60e0631",
-      "publishedSha1": "3e4ae142f2e099c52e99d2ea8256f6ad1b9518ce"
+      "artifactUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.13.0/kotlinx-serialization-json-jvm-1.13.0.jar",
+      "sha256": "389b0dd9b4b952db889c160a2478b1cbe54680804f5315756108389dbe9df251",
+      "publishedSha1": "a7ce65c3e758a382e0b7e0394521746a18a81123"
     },
     {
-      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0",
-      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json/1.12.0/kotlinx-serialization-json-1.12.0.pom",
-      "pomSha256": "bf8dcd36b8b83e6f38d165d391ffdb5d7743acd9cba076fc0318e733d878985f",
-      "publishedAt": "2026-10-19T18:21:43Z",
+      "coordinate": "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0",
+      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json/1.13.0/kotlinx-serialization-json-1.13.0.pom",
+      "pomSha256": "23b426037da3ff1858875b8619cb64b5e3e27f9c8af5bc484c4258969d9a7aa4",
+      "publishedAt": "2026-11-11T18:45:21Z",
       "publicationEvidence": "Public Central POM Last-Modified timestamp",
       "license": "Apache-2.0",
       "pomLicenseNames": [
         "Apache-2.0"
       ],
-      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json/1.12.0/kotlinx-serialization-json-1.12.0.pom",
-      "licenseSourceSha256": "bf8dcd36b8b83e6f38d165d391ffdb5d7743acd9cba076fc0318e733d878985f",
+      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json/1.13.0/kotlinx-serialization-json-1.13.0.pom",
+      "licenseSourceSha256": "23b426037da3ff1858875b8619cb64b5e3e27f9c8af5bc484c4258969d9a7aa4",
       "bundledNotices": []
     },
     {

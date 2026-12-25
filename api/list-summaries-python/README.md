@@ -167,11 +167,8 @@ encoding. Some malformed backend cursors can be treated as an initial page;
 client duplicate/progress rejection limits that failure without claiming every
 possible inconsistency is detected.
 
-At the reviewed backend revision, summary and transcription list/get routers
-lack explicit `requireScopes` guards; recording GET has its documented guard.
-Project authentication and repository filtering are present. This example still
-requires all three documented read permissions; deployed permission enforcement
-is unverified. The reader does not repair this platform discrepancy.
+A restricted key needs `recordings:read`, `transcriptions:read` and
+`summaries:read`; see [Authentication](https://docs.bota.dev/authentication).
 
 OpenAPI's `Summary` schema omits `project_id`, while public get-summary examples
 and response fields document it and the tracked repository returns it. This
@@ -184,5 +181,5 @@ key's project association must already be known.
 See [Get summary](https://docs.bota.dev/api-reference/ai/summaries/get),
 [Get transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get),
 [Get recording](https://docs.bota.dev/api-reference/recordings/get), the
-[public OpenAPI list/schema](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+[public OpenAPI list/schema](https://docs.bota.dev/api-reference/openapi.json)
 and [API authentication](https://docs.bota.dev/authentication).

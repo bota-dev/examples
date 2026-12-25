@@ -154,26 +154,9 @@ Public basis: [Hierarchical Configuration](https://docs.bota.dev/guides/hierarch
 OpenAPI OTA value schema. Documentation source was reviewed at
 `7114baf52c6783fdd41224d00ca029c9e3ca101c`.
 
-Optional private maintainer evidence at backend
-`1ac67c92c6d72858e29dc264037cb82b6c449825` includes
-[`end-users/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/end-users/index.ts),
-[`end-user.repository.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/repositories/end-user.repository.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts),
-[`entity-config.repository.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/repositories/entity-config.repository.ts)
-and [`definitions/ota.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/ota.ts).
-The internal Hierarchical Configuration Management and Device-App-Backend OTA
-Designs provide normative lineage/OTA boundaries. Private sources are optional
-review evidence, never runtime prerequisites or deployed-compatibility proof.
-
-The tracked end-user GET is project-scoped but lacks an explicit
-`end_users:read` middleware guard; the public contract requires that scope.
-Config GET explicitly requires `config:read` and resolves against the
-authenticated expected project and active end-user row. The resolver's stamped
-override-lineage filtering is specific to `processing`; current generation
-observations do not establish the historical origin of OTA overrides. This
-example requires both documented scopes operationally and cannot fix or verify
-server scope enforcement. The discrepancy remains a platform follow-up.
+The example requires both documented scopes, `end_users:read` and `config:read`,
+and cannot inspect a key's scopes. Current generation observations do not
+establish the historical origin of OTA overrides.
 
 ## Hosted syntax evidence
 

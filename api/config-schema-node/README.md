@@ -86,7 +86,7 @@ is needed. Remove the local `.env` when retiring the sample.
 
 ## Contract and limits
 
-The [public OpenAPI contract](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+The [public OpenAPI contract](https://docs.bota.dev/api-reference/openapi.json)
 defines `/config/schema` as `{ "data": [ConfigSectionDefinition] }`, where
 each definition contains `section`, `description`, `defaults`, `levels` and
 `merge_strategy`. The base URL supplies `/v1`. It also defines

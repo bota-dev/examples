@@ -1,4 +1,4 @@
-import { closeSync, lstatSync, openSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, openSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { DatabaseSync } from 'node:sqlite';
@@ -9,7 +9,9 @@ const requireValue = (condition, message) => { if (!condition) throw new SafeErr
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const resourceId = (prefix, value) => typeof value === 'string' &&
   new RegExp(`^${prefix}_[A-Za-z0-9-]{1,128}$`).test(value);
+// Whisper is retired for new jobs; a job that started on it still reports `whisper`.
 const providers = ['whisper', 'deepgram', 'assemblyai', 'elevenlabs'];
+const retiredProvider = 'Whisper is retired for new transcriptions. Choose deepgram, assemblyai or elevenlabs, or leave the provider empty.';
 const statuses = ['pending', 'processing', 'completed', 'failed'];
 
 function configuration() {
@@ -41,6 +43,8 @@ function configuration() {
   const rawPath = process.env.TRANSCRIPTION_STATE_PATH ?? '.state/transcription.sqlite';
   requireValue(rawPath.length > 0 && rawPath.length <= 2048 && !/[\u0000-\u001f\u007f]/.test(rawPath),
     'Set TRANSCRIPTION_STATE_PATH to a trusted local path.');
+  // Refuse before a journal is created; an existing journal may hold an older Whisper job.
+  requireValue(provider !== 'whisper' || existsSync(resolve(rawPath)), retiredProvider);
   return { origin: url.origin, key, project, owner, recording, language, provider, statePath: resolve(rawPath) };
 }
 
@@ -158,6 +162,7 @@ async function main() {
     requireValue(saved.phase !== 'uncertain', 'Creation outcome is uncertain with no saved ID. Reconcile manually; this example never repeats or discovers a POST.');
     await checkRecording(api, config);
     if (saved.phase === 'ready') {
+      requireValue(config.provider !== 'whisper', retiredProvider);
       const body = { recording_id: config.recording,
         ...(config.language ? { language: config.language } : {}),
         ...(config.provider ? { provider: config.provider } : {}) };

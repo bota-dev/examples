@@ -164,22 +164,13 @@ architecture with this implementation on **2026-10-08**:
 Review basis: [repository architecture](../../ARCHITECTURE.md),
 [Hierarchical Configuration](https://docs.bota.dev/guides/hierarchical-config),
 [device settings](https://docs.bota.dev/api-reference/devices/update), and public
-[OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+[OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
 `/devices/{id}/config/{section}` and `DeviceSettings.connection`.
 The reviewed documentation checkout was `c730fb50`.
 
-Read-only backend source inspection at `1ac67c92` covered
-[`devices/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/devices/index.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts)
-and [`definitions/connection.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/connection.ts).
-These private maintainer links are optional review evidence, not runtime or
-reader prerequisites. Neither source checkout proves deployed compatibility.
-
 The public single-section OpenAPI response is a generic object; the direct
-envelope is established by the public guide and reviewed controller. The public
-device-update preference schema rejects duplicates, while the reviewed generic
-section schema permits them and deep merging can retain repeated entries. This
+envelope is established by the public guide. The public device-update preference
+schema rejects duplicates, but a resolved value can contain repeated entries. This
 GET reader preserves resolved data within the documented enums/length rather
 than applying that separate write contract. It performs no local merge and
 cannot identify which level supplied each retained field or array entry.

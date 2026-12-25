@@ -13,7 +13,7 @@
 
 - Start from the [README](README.md), [AI guide](docs/using-examples-with-ai.md), selected README and local DESIGN/AGENTS. Use [examples.json](examples.json) for the extended inventory.
 - Install only inside the selected documented install root. Root npm commands apply to the legacy `apps/` workspace.
-- Use published Bota SDK packages and public API contracts. Eight existing SDK roots pin exact beta.19; the React Native and Flutter recording apps and optional Web recording-app integration pin beta.20. Native Kotlin/Swift cloud readers have no Bota SDK dependency. See [current platform evidence](docs/design-reviews/2026-10-20-native-cloud-web-device.md); manifests/locks take precedence over historical prose.
+- Use published Bota SDK packages and public API contracts. The seven device starters and the legacy app pin exact beta.19, the React Native recording app beta.20, the Flutter recording app beta.21 and the optional Web recording-app integration beta.22. Native Kotlin/Swift cloud readers have no Bota SDK dependency. See [current platform evidence](docs/design-reviews/2026-10-20-native-cloud-web-device.md); manifests/locks take precedence over historical prose.
 - Native cloud readers follow the [shared read contract](end-to-end/recordings/contracts/native-library-read.md): first page only, existing results, app token in memory, no writes/cookies/redirects. Drain actual readers before replacement and refuse admission after failed cleanup. Keep SDK starters separate from cloud authority.
 - Web/mobile share ordinary upload/playback and bounded transport in `recordings/backend/`; old Web files are compatibility exports. Keep exact storage-host configuration, separate journals, peer-upload refusal and GET-only recovery. Native mobile media must drain and delete private temporary files before replacement; encrypted device sync remains a separate Android-only RN path.
 - Demo/Bota One are read-only behavioral references. No private helpers, unpublished facade methods, custom GATT/crypto or sibling-repo runtime/install dependencies.
@@ -59,11 +59,11 @@
 - For docs/catalog changes: `node scripts/check-catalog.mjs` and `node --test scripts/test-catalog.mjs` on Node 22.23.2+. Check new docs' file links separately; the catalog checker has a fixed document set. No install or hardware run is needed for a docs-only change.
 - Legacy checks: `npm ci`, `npm test`, `npm run typecheck`, `npm run build` from root. No root lint command. Native/export checks are defined by its README/workflow.
 - After an SDK upgrade, verify the package resolved from the app, its manifest and its physical lock entry agree. `scripts/test-sdk-resolution.mjs` checks this in root `npm test`; a successful install alone can retain the previous nested workspace SDK.
-- Search changed symbols/paths/tokens across affected docs. In a full workspace, include `internal-docs/`, public `docs/` and every repo's README/AGENTS/CLAUDE/ARCHITECTURE; consult the internal downstream matrix. Public contributors need no private workspace access; record unavailable cross-repo checks.
+- Search changed symbols/paths/tokens across affected docs.
 - Update affected README/design/architecture/agent guidance. Keep proposed directories out of the catalog. Preserve existing index IDs and file links unless an explicit migration includes compatibility and CI path changes.
 - Before completion, use `bota-skills:compound-engineering` 1.2.5+ if available, otherwise review directly. Record requirement → evidence → verification → status and remaining gaps in a dated review.
 - Distinguish source/syntax, unit, native build, live API and physical evidence. See [implementation evidence](docs/independent-examples-review.md); historical phone results qualify only the recorded source/packages/hardware.
-- Owner delivery preference: commit and push completed, verified changes directly to the intended integration branch; no PR, force push or deployment-only branch update.
+- Deliver every change through a pull request to `main`; never push directly to `main` or force-push.
 
 ## Commit attribution
 

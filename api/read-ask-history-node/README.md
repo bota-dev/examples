@@ -16,8 +16,7 @@ instruction. Runtime authorization and pagination acceptance remain unverified.
   hardware or sibling repositories are required.
 - A trusted API environment and server-held secret or suitably permitted
   restricted **project key for the expected project**, with `recordings:read`
-  and access to that project's Ask reads. The public Ask pages do not specify a
-  separate restricted-key Ask scope; confirm deployed key permissions.
+  and `ask:read`; see [Authentication](https://docs.bota.dev/authentication).
 - One existing recording owned by the configured end user and the exact existing
   Ask session, whose scope is `recording` with only that recording. No ready
   transcription/provider setup is needed by this reader.

@@ -161,31 +161,14 @@ Public contracts: [Hierarchical Configuration](https://docs.bota.dev/guides/hier
 [Get End User](https://docs.bota.dev/api-reference/end-users/get),
 [authentication](https://docs.bota.dev/authentication),
 [device settings](https://docs.bota.dev/api-reference/devices/update) and
-[OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+[OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
 `/end-users/{id}/config/{section}` and `DeviceSettings.connection`. The OpenAPI
 single-section response is generic; the direct envelope is established by the
-guide and reviewed controller. Reviewed public documentation checkout:
+guide. Reviewed public documentation checkout:
 `7114baf52c6783fdd41224d00ca029c9e3ca101c`.
 
-Read-only backend review at
-`1ac67c92c6d72858e29dc264037cb82b6c449825` covered
-[`end-users/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/end-users/index.ts),
-[`end-users/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/end-users/controller.ts),
-[`end-user.repository.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/repositories/end-user.repository.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`definitions/connection.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/connection.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts)
-and [`entity-config.repository.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/repositories/entity-config.repository.ts).
-These private maintainer links are source evidence, not runtime prerequisites or
-proof that the deployed API runs the reviewed revision.
-
-The tracked end-user GET is project-scoped but lacks an explicit
-`end_users:read` middleware guard, although its public contract requires that
-scope. The section route explicitly requires `config:read` and resolves against
-the authenticated expected project. The example still requires both documented
-scopes operationally; it cannot inspect key scopes or repair server enforcement.
-That scope discrepancy is a separate platform follow-up, not an example
-permission guarantee or caller-authorization mechanism.
+The example requires both documented scopes, `end_users:read` and `config:read`.
+It cannot inspect a key's scopes, and it is not a caller-authorization mechanism.
 
 The compound-engineering 1.2.9 review used the
 [repository architecture](../../ARCHITECTURE.md), public contracts and the

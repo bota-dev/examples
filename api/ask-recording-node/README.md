@@ -15,9 +15,9 @@ suite was added or run for this example, following the requested creation-only p
 - Node.js **22.23.2 or newer**, including built-in `node:sqlite` (experimental in
   Node 22). No third-party packages, SDK, hardware or sibling repositories.
 - An API environment and project-held secret or suitably permitted restricted
-  key. Recording reads require `recordings:read`. Ask operations require access
-  to the configured project's Ask sessions and provider; this example does not
-  invent a separate restricted-key Ask scope. Verify the deployed key policy.
+  key. Recording reads require `recordings:read`. Ask operations
+  require `ask:read` and `ask:write`; see [Authentication](https://docs.bota.dev/authentication).
+  The project also needs a configured Ask provider.
 - An existing recording owned by the configured end user, with a ready
   transcription small enough for single-recording Ask. The provider must be
   configured and allowed for that project. Generating the answer may incur usage.

@@ -24,7 +24,7 @@ locked and included in the reviewed public Maven provenance inventory. Gradle
 8.14.6 and AGP 8.13.2 remain within Kotlin 2.5.0's
 [supported range](https://kotlinlang.org/docs/gradle-configure-project.html).
 
-Serialization **1.12.0** uses Kotlin 2.4 metadata. Its exact public POMs and
+Serialization **1.13.0** uses Kotlin 2.4 metadata. Its exact public POMs and
 consumed binary hashes are included in the reviewed provenance inventory.
 
 Coroutines **1.11.0** uses Kotlin 2.2 metadata, compatible with the retained

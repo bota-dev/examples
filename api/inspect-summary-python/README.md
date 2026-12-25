@@ -165,14 +165,13 @@ repository architecture and the selected public GET contracts:
 | Metadata without generated content | Explicit projection only; fixed safe errors and generic unexpected-exception handler. | Matched by source; runtime output/rejection behavior unverified. |
 | Bounded GET-only transport | `read_json` uses one GET per fixed request, strict parsing, byte caps and connected deadline timer, with no retries/redirects. | Matched by source; network/parse/deadline failure behavior unverified; DNS caveat retained. |
 | No processing or device writes | No generation, polling, cancellation, file output or device API paths. | Matched by source; no live actions were run. |
-| Documented restricted-key scopes | All three read scopes remain prerequisites. | Partial platform conformance: the inspected transcription/summary routers lack `requireScopes`; deployed enforcement unverified. |
+| Documented restricted-key scopes | All three read scopes remain prerequisites. | Matched in documentation; live restricted-key behavior unverified. |
 
 At the reviewed backend revision, `/v1` authentication selects the project;
 controllers pass that project to services and repository `findById` queries
-filter by `project_id` and exact ID. Recording GET has a `recordings:read` guard.
-Transcription and summary GET routers lack explicit `requireScopes` guards for
-their documented read permissions. This example cannot repair that platform
-gap and does not rely on it to relax operator permissions.
+filter by `project_id` and exact ID.
+A restricted key needs `recordings:read`, `transcriptions:read` and
+`summaries:read`; see [Authentication](https://docs.bota.dev/authentication).
 
 Public get-summary prose documents `project_id`, and the inspected repository
 returns it; OpenAPI's `Summary` schema omits it. The reader deliberately requires
@@ -185,12 +184,8 @@ architecture conformance.
 See [Get summary](https://docs.bota.dev/api-reference/ai/summaries/get),
 [Get transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get),
 [Get recording](https://docs.bota.dev/api-reference/recordings/get),
-[OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
-and [API authentication](https://docs.bota.dev/authentication). Backend source
-evidence includes the [summary router](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/routes/v1/summaries/index.ts),
-[transcription router](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/routes/v1/transcriptions/index.ts),
-[recording router](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/routes/v1/recordings/index.ts)
-and [project-scoped repository lookup](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/repositories/base.repository.ts).
+[OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
+and [API authentication](https://docs.bota.dev/authentication).
 
 ## Hosted syntax evidence
 

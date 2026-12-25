@@ -172,7 +172,7 @@ diagnostics pass is inferred from this local build.
 | Honest failures and bounded sensitive output | No settings defaults, distinct failed log read, independent masks and UTF-8/line caps | Matched in local tests |
 | Physical diagnostics | Original `60bcadd7` settings/log read passed in run 08; expanded `14189f1` passed in run 09 after earlier admission failures | Bounded pass for both versions; failure history and observation limits retained below |
 
-The [October 5 diagnostic run](https://github.com/bota-dev/test/blob/main/runs/2026-10-05/demo-android-cellular-diagnostics-08.md)
+The October 5 diagnostic run (run 08)
 used the existing authorized Android phone and Pin. SDK-decoded physical radio
 settings matched the saved policy. Retained backlog included modem pause and
 heartbeat-policy messages, but the initial 200-line cap truncated later text.
@@ -181,7 +181,7 @@ attempts failed before fresh pairing, so no expanded read was claimed. Raw logs,
 modem identifiers and device mappings remain private. Cached LTE status and a
 last-time-sync field are not proof of a fresh backend heartbeat.
 
-In [run 09](https://github.com/bota-dev/test/blob/main/runs/2026-10-05/demo-android-settings-fix-retest-09.md),
+In run 09,
 after the separately authorized firmware installation, expanded source `14189f1`
 passed exact identity/fresh Paired admission, physical settings and logs reads.
 The 15-second log observation returned 267 lines / 9,764 display bytes without

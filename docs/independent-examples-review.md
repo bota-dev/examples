@@ -4,6 +4,8 @@ Current iOS/mobile work and four beta.19 consumers: [October 20 review](design-r
 The other six SDK roots retain the [October 14 published beta.18 baseline](design-reviews/2026-10-14-beta18-sdk-adoption.md).
 Current Web playback: [October 14 ordinary-import review](design-reviews/2026-10-14-web-playback.md).
 Earlier sections retain their exact historical package, source and hardware scope.
+Their notes about read scopes on end-user, transcription, summary and Ask routes
+are out of date; use [Authentication](https://docs.bota.dev/authentication) for the current scopes.
 
 Review date: 2026-09-29 UTC. Uses the shared compound-engineering 1.2.5 workflow against [ARCHITECTURE.md](../ARCHITECTURE.md) §§2–6 and the selected public contracts. This expansion adds seven examples alongside the previously verified Node upload example; it does not modify the legacy workspace or the platform/SDK implementation.
 
@@ -1816,7 +1818,7 @@ public SDK tag, using the compound-engineering workflow.
 Documentation search covered package/version and all seven example path tokens
 across public/internal docs and workspace README, architecture and agent files.
 The public SDK catalog and changelog were updated on docs `main` at
-[`cdc625c`](https://github.com/bota-dev/docs/commit/cdc625c3ba110e1b77e4ea259bd33818762d5ab1).
+`cdc625c`.
 Mint validation and local rendering of both pages passed; live-site promotion
 is separate. Dated security and hardware evidence stays unchanged. The
 internal-docs downstream matrix introduces no target-contract change for this
@@ -2560,7 +2562,7 @@ so backend/native session identity is retained independently of that checkpoint.
   passed both backend and Android jobs at `1145dffcc72d42dca1d87ecea9a5dc684d718e9b`,
   including native adapter tests, app checks/export and APK assembly.
 - The public catalog and changelog were deployed from docs prod `278f577` after
-  validation; [Mintlify deployment](https://github.com/bota-dev/docs/runs/110942619161)
+  validation; Mintlify deployment
   succeeded and both live pages returned the new example.
 - Physical encrypted-upload acceptance remains unverified.
   Upload awaits selection of a synthetic or explicitly consented
@@ -2720,7 +2722,7 @@ the current response cache is asynchronous, does not compare request bodies,
 and is not a durable job journal. The scoped promotion preserved unrelated
 production OTA/reset content. Mintlify validation with `--disable-openapi` and
 all four local renders passed; no OpenAPI schema changed. The exact-source
-[Mintlify deployment](https://github.com/bota-dev/docs/runs/110966597951) succeeded,
+Mintlify deployment succeeded,
 and the SDK catalog, summary-create, idempotency and changelog pages returned
 HTTP 200 with the new guidance on `docs.bota.dev`.
 
@@ -2829,7 +2831,7 @@ changed. The guide's JavaScript now keeps its page variable in scope, checks
 HTTP failures and detects cursor cycles; the extracted snippet passed two-page,
 reserved-character cursor, HTTP failure and cycle checks. Mintlify validation
 with `--disable-openapi` and all four local renders passed; no schema changed.
-The exact [Mintlify deployment](https://github.com/bota-dev/docs/runs/111084329870)
+The exact Mintlify deployment
 succeeded, and all four live pages returned HTTP 200 with the new example link.
 The rendered pagination page also contained the corrected loop and cursor guard.
 
@@ -2913,7 +2915,7 @@ do not extend the live fixture or search-result coverage described above.
 
 Public documentation was committed to docs `main` as `fa75381` and promoted to
 `prod` as `f5b33fe`. The exact
-[Mintlify deployment](https://github.com/bota-dev/docs/runs/111097801346)
+Mintlify deployment
 succeeded. The SDK catalog, download reference, transcript-search reference and
 changelog all returned HTTP 200 in live checks. Local validation and rendering
 also passed for these four pages; no API schema changed.

@@ -152,11 +152,9 @@ a fixed sanitized stderr message. There is no cloud resource to clean up.
 Public contracts: [get recording](https://docs.bota.dev/api-reference/recordings/get)
 and [get transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get).
 Tracked backend baseline `1ac67c92c6d72858e29dc264037cb82b6c449825` has
-project-scoped repositories and stores supplied segment JSON. Recording GET has
-an explicit `recordings:read` guard. The transcription router lacks an explicit
-per-route `transcriptions:read` guard despite its public requirement. Supply
-both scopes and separately verify deployed enforcement. This example does not
-repair platform authorization or depend on backend source at runtime.
+project-scoped repositories and stores supplied segment JSON.
+A restricted key needs both `recordings:read` and `transcriptions:read`; see
+[Authentication](https://docs.bota.dev/authentication).
 
 The compound-engineering review compares the implementation with the supplied
 creation requirements, public fields and repository architecture. Root/catalog
@@ -169,7 +167,7 @@ and public documentation integration belong to the coordinating batch.
 | Supplied timing and selected NDJSON | `renderNdjson`: finite ordered seconds, positive intervals, overlaps retained, optional speaker, empty-array handling | Matched in source; runtime/consumer acceptance unverified |
 | Unicode, response/content/output bounds | Strict UTF-8, `finiteJson`, native duplicate-key semantics, byte counters and request/render deadlines | Matched in source; malformed input/time-budget acceptance unverified |
 | Private no-overwrite publication | Private ancestry/identity checks, exclusive partial, file fsync, hard link and own-partial cleanup | Matched in source; ACL/reparse/filesystem/crash acceptance unverified |
-| Public read-scope enforcement | Public contract versus tracked transcription router | Partial in platform source; deployed enforcement unverified |
+| Public read scopes | Both scopes are documented prerequisites | Matched in documentation; live restricted-key behavior unverified |
 | Independent install and JavaScript syntax | `npm ci` and `npm run check`, Node 22.23.2 / Windows | Passed; installation/parsing only |
 | Workflow syntax and pins | Parsed YAML and source review; full-SHA actions, read-only permissions, no API secrets | Matched statically; hosted syntax passed; see delivery evidence below |
 | Runtime/live API/filesystem/consumer/device checks | No example CLI, function or test execution in this creation pass | Unverified |

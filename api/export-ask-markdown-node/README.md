@@ -17,9 +17,8 @@ following the owner's creation-only instruction. Runtime acceptance is unverifie
   no SDK, third-party dependencies or sibling repositories are required.
 - A trusted HTTPS API environment and a server-held secret or suitably permitted
   restricted **project key** for the expected project, with `recordings:read` and
-  access to Ask reads. Public Ask pages do not specify a separate restricted-key
-  Ask scope; confirm deployed key permissions. End-user, device and upload token
-  formats are excluded.
+  `ask:read`; see [Authentication](https://docs.bota.dev/authentication). End-user,
+  device and upload token formats are excluded.
 - One existing recording owned by the fixed end user and one existing Ask session
   with the exact immutable scope `{ "type": "recording", "recording_ids": ["rec_..."] }`.
   Transcript readiness or a model configuration is unnecessary for these reads.

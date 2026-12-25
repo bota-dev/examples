@@ -166,11 +166,9 @@ filesystem sandbox, power-loss or subtitle-player conformance.
 Public contracts: [get recording](https://docs.bota.dev/api-reference/recordings/get)
 and [get transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get).
 The tracked backend baseline `1ac67c92c6d72858e29dc264037cb82b6c449825`
-uses authenticated project-scoped repositories and stores segment JSON. Its
-recording GET has an explicit `recordings:read` guard; its transcription router
-does not currently attach an explicit per-route `transcriptions:read` guard,
-although the public contract requires that scope. Supply both scopes and review
-deployed enforcement separately; this example does not fix platform authorization.
+uses authenticated project-scoped repositories and stores segment JSON.
+A restricted key needs both `recordings:read` and `transcriptions:read`; see
+[Authentication](https://docs.bota.dev/authentication).
 
 | Requirement | Evidence on October 8, 2026 | Status |
 | --- | --- | --- |

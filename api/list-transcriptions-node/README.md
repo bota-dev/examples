@@ -94,7 +94,7 @@ The contract basis is [OpenAPI](https://docs.bota.dev/api-reference/openapi), [G
 
 Source inspection on 2026-10-08 used the public documentation source and read-only backend commit `1ac67c92`. The v1 controller passes authenticated project, `recording_id`, limit and cursor to the service. `findMany` scopes by project and recording, orders descending by creation time and ID, and requests one extra row. The pagination builder returns boolean `has_more`, bounded `data` and `next_cursor` only when more rows exist. The runnable example imports no backend code or private helper.
 
-**Source gap:** the inspected transcription router does not invoke `requireScopes` on its list/get routes; global authentication selects a project but does not enforce the documented `transcriptions:read` permission there. The recording get route does invoke `requireScopes('recordings:read')`. Configure both documented scopes and preserve application ownership checks; this example cannot repair server enforcement or establish deployed authorization behavior. Optional backend `project_id` and recording `deleted_at` fields are checked when present but are omitted from public examples. Backend cursor decoding details are source evidence only and never a client cursor format.
+A restricted key needs `recordings:read` and `transcriptions:read`; see [Authentication](https://docs.bota.dev/authentication). Preserve your application's own ownership checks. Optional backend `project_id` and recording `deleted_at` fields are checked when present but are omitted from public examples. Backend cursor decoding details are source evidence only and never a client cursor format.
 
 The compound-engineering review compares examples architecture §§2–6 and the public contracts with this implementation:
 
@@ -103,7 +103,7 @@ The compound-engineering review compares examples architecture §§2–6 and the
 | Independent public API example | Own manifest, lock, configuration and built-in HTTP/JSON logic; no imports or dependencies | Matched in source; local `npm ci` passed on Windows / Node 22.23.2 |
 | Exact recording filter and GET-only traversal | Fixed recording on every list page; only opaque cursors; no write/model/device code | Matched in source; runtime request construction and live paging unverified |
 | Ownership and resource consistency | Exact owner/recording pre/post reads; per-job source and optional project/deletion checks | Matched in source; mismatch/deletion/failure behavior unverified; reads non-atomic |
-| Documented read scopes | Config/docs require both scopes; backend source reviewed | Partial platform enforcement in reviewed source; deployed scope behavior unverified |
+| Documented read scopes | Config/docs require both scopes | Matched in documentation; live restricted-key behavior unverified |
 | Bounded progression and honest completion | Page/item/time/body caps; duplicate/cursor checks; explicit capped vs observed-end output | Matched in source; malformed-page, cap and timeout runtime acceptance unverified |
 | Metadata-only output | Selected validated projection after final ownership check; safe fixed error text | Matched in source; runtime data/error output unverified |
 | Independent syntax workflow | Path-scoped pinned actions, `contents: read`, install and parse only | Install/syntax [passed at source `2752a79`](https://github.com/bota-dev/examples/actions/runs/37887199999); runtime acceptance unverified |

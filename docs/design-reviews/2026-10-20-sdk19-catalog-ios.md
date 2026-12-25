@@ -175,7 +175,7 @@ as the shared recording backend, are unchanged. These are carried-forward
 input-identical receipts, not fresh physical results.
 
 Public example guide/changelog source is pushed at
-[`060c739`](https://github.com/bota-dev/docs/commit/060c739da7fd8dc5c4579535fbb4a975585f47f5).
+`060c739`.
 Both affected MDX documents compile locally; Mintlify production delivery remains
 separate. Impact search includes current examples guidance/catalog, public docs,
 internal docs and the available workspace instruction files. No API schema or

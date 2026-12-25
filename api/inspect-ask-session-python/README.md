@@ -21,11 +21,9 @@ single recording ID. This reader does not create missing resources or choose a
 different session.
 
 Keep the project secret/restricted API key on your server. It must authorize
-recording reads (`recordings:read`) and Ask session reads in that project. The
-public Ask contract names API-key access, rather than an `ask:read` permission.
-The tracked Ask route has no explicit per-route read-scope middleware; do not
-assume a read restriction on another resource prevents Ask access. Confirm the
-deployed key's intended access and apply your application's own authorization.
+recording reads (`recordings:read`) and Ask session reads (`ask:read`) in that
+project; see [Authentication](https://docs.bota.dev/authentication). Confirm the
+key's intended access and apply your application's own authorization.
 
 `.env.example` documents settings; `main.py` does **not** load `.env` files. Set
 them in the process environment or your server secret manager:
@@ -164,7 +162,7 @@ basis:
 | Owner-filtered membership before/after exact GET | `observe_membership` retains all three filters on each opaque cursor page; validates scope/cardinality and exact target. | Matched by source; pagination movement and failure paths unverified. |
 | Bounded read-only metadata projection | `read_json` uses GET only; `metadata` emits selected fields; limits and safe failures are explicit. | Matched by source; no live requests or behavioral tests performed. |
 | Current observation versus historical/atomic proof | Output false flags and ownership/membership caveats above. | Matched by source/documentation; historical/atomic proof intentionally not claimed. |
-| Honest evidence and permission boundary | Syntax-only evidence, public optional markers and Ask read-middleware gap documented. | Partial security boundary: application authorization is still required. |
+| Honest evidence and permission boundary | Syntax-only evidence, public optional markers and required read scopes documented. | Partial security boundary: application authorization is still required. |
 
 Public contracts: [Get session](https://docs.bota.dev/api-reference/ask/get-session),
 [List sessions](https://docs.bota.dev/api-reference/ask/list-sessions),
