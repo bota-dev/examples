@@ -159,27 +159,13 @@ Compound-engineering 1.2.9 source review, **October 9, 2026 (Pacific)**:
 Public basis: [repository architecture](../../ARCHITECTURE.md),
 [Hierarchical Configuration](https://docs.bota.dev/guides/hierarchical-config),
 [Firmware Updates](https://docs.bota.dev/guides/firmware-updates) and
-[OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+[OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
 `GET /config/{section}` and `DeviceSettings.ota`. Reviewed documentation
 checkout: `7114baf52c6783fdd41224d00ca029c9e3ca101c`, including its local guide
 changes. Documentation source does not establish deployed behavior.
 
-Optional maintainer review at backend `1ac67c92c6d72858e29dc264037cb82b6c449825`
-covered
-[`config/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/index.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`auth.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/middleware/auth.ts),
-[`definitions/ota.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/ota.ts),
-[`hierarchy.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/hierarchy.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts)
-and
-[`firmware-release.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/firmware-release.service.ts).
-The current private
-[OTA Architecture](https://github.com/bota-dev/internal-docs/blob/main/device/Device-App-Backend%20OTA%20Design.md)
-separates release publication, project promotion, delivery and installation.
-The hierarchy design's desired/applied revision target is separate from this
-project intent read. These references are review evidence, not installation or
-runtime prerequisites.
+Release publication, project promotion, delivery and installation are separate
+steps. This example reads project intent only, not the revision a device applied.
 
 ## Hosted syntax evidence
 

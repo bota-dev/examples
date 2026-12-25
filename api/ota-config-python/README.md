@@ -158,20 +158,12 @@ repository architecture with this implementation on **2026-10-08**:
 
 Review basis: [repository architecture](../../ARCHITECTURE.md),
 [Hierarchical Configuration](https://docs.bota.dev/guides/hierarchical-config)
-and public [OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+and public [OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
 `/devices/{id}/config/{section}` and `DeviceSettings.ota`.
 The documentation checkout was `c730fb5`; its local in-progress guide changes
 were also inspected. Neither source establishes the deployed response.
 
-Read-only backend review at `1ac67c92` covered
-[`devices/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/devices/index.ts),
-[`devices/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/devices/controller.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts)
-and [`definitions/ota.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/ota.ts).
-The authoritative [OTA Architecture](https://github.com/bota-dev/internal-docs/blob/main/device/Device-App-Backend%20OTA%20Design.md)
-separates publication, promotion, delivery and physical installation, and
-prohibits treating service failure as permission for legacy fallback. These
-private maintainer references are optional review evidence, not runtime or
-reader prerequisites. No platform promotion gap, security qualification or
+Publication, promotion, delivery and physical installation of firmware are
+separate steps; see [Firmware Updates](https://docs.bota.dev/guides/firmware-updates).
+No platform promotion gap, security qualification or
 physical installation gate is closed by this example.

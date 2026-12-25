@@ -16,8 +16,8 @@ separate; webhook and native service modules retain their compatibility paths.
 Flutter and React Native have complete install roots under
 `end-to-end/recordings/clients/`, alongside small Kotlin and Swift cloud readers.
 Web retains its existing path and adds optional device connection/status with
-public SDK beta.20. The React Native and Flutter recording apps also pin beta.20; eight existing
-SDK roots retain exact public beta.19.
+public SDK beta.22. The React Native recording app pins beta.20 and the Flutter
+recording app beta.21; the seven device starters and the legacy app pin beta.19.
 Native identities, backend launch bases and journal
 locations are unchanged.
 
@@ -143,10 +143,10 @@ Different public SDK capabilities do not imply identical UI or full device parit
 | Web / desktop Chromium | [device-session.ts](end-to-end/web-reference/web/features/devices/device-session.ts); [standalone setup](app-sdk/web-device-connect/README.md) | Optional connection/status in the recording app; supported Web Bluetooth, secure context and firmware identity service required |
 | Windows | API web client; Chromium device connection where supported | Native Windows/Electron App SDK support is planned upstream; no public native host here |
 
-Eight existing device SDK roots pin public **2.0.0-beta.19**; the React Native and
-Flutter recording apps and optional Web integration pin public **2.0.0-beta.20**. The
-Kotlin/Swift
-cloud readers use HTTP and have no Bota SDK dependency. Each client installs
+The seven device starters and the legacy app pin public **2.0.0-beta.19**, the
+React Native recording app **2.0.0-beta.20**, the Flutter recording app
+**2.0.0-beta.21** and the optional Web integration **2.0.0-beta.22**. The
+Kotlin/Swift cloud readers use HTTP and have no Bota SDK dependency. Each client installs
 independently; manifests/locks declare its exact public version.
 npm's `latest` tag remains beta.0. Native RN workflows use the compatibility
 factory; this package update does not migrate them to generated JS `/runtime`.
@@ -292,8 +292,9 @@ The [legacy RN app](apps/react-native/README.md) and
 not the recommended customer template. They pin SDK beta.19 using the native
 compatibility path. The backend has no
 caller authentication or per-user authorization and uses one configured end
-user. The immediate raw-token binding/provisioning flow is a target-lifecycle
-gap. Use this pair only in an isolated local test environment.
+user. **Its device binding flow is retired:** it expects a plaintext device token,
+which [Bind Device](https://docs.bota.dev/api-reference/devices/bind) no longer
+returns. Do not copy it. Use this pair only in an isolated local test environment.
 
 If maintaining that workspace, install with root `npm ci` and keep scripts
 enabled; if they were disabled, run `npm run postinstall` before use. Copy

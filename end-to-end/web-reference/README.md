@@ -126,7 +126,7 @@ wrong identity, SDK action error, sign-out or account/page retirement clears
 identity/status immediately. Pending preparation, chooser, read, disconnect and
 destruction join before another device owner may prepare; failed cleanup keeps
 admission closed until reload. An open browser picker may need to be dismissed.
-Public Web beta.20 has no connection subscription: a 250 ms observation reads
+The public Web SDK used here has no connection subscription: a 250 ms observation reads
 only `connectedDevice`, without GATT polling. Missing SDK/OS loss callbacks or
 browser background throttling can delay clearing. Page unloading cannot await
 all asynchronous work; a page restored from back/forward cache remains closed
@@ -144,7 +144,8 @@ Keep same-origin SDK/WASM assets and the server's narrow `script-src 'self'
 'wasm-unsafe-eval'` policy. JavaScript `unsafe-eval`, external script origins and
 backend routes are not required.
 
-The new integration pins **`@bota.dev/web-app-sdk@2.0.0-beta.20`**. Anonymous npm
+The integration pins **`@bota.dev/web-app-sdk@2.0.0-beta.22`**. It was added with
+beta.20, which the rest of this paragraph describes. Anonymous npm
 metadata/archive verification records MIT, 375,802 bytes and the exact registry
 SHA-512 in [dependency provenance](web/features/devices/dependency-provenance.json)
 and [package-lock.json](package-lock.json). It was published October 21 UTC and
@@ -152,8 +153,7 @@ was the public `beta` tag at the recorded check; `latest` remains beta.0. The
 owner's latest-SDK request permits its age below seven days; unrelated dependency
 age rules remain. Only this SDK entry/pin is added. Vite stays 8.3.4 and every
 other lock field is unchanged; the fresh pre-change audit reports zero findings.
-The ten existing SDK install roots retain their independently qualified beta.19
-pins. Source, synthetic browser tests, production asset build and physical
+The device starters keep their own beta.19 pins. Source, synthetic browser tests, production asset build and physical
 Bluetooth acceptance are separate evidence; no hardware session is run here.
 
 ## Playback contract

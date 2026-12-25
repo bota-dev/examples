@@ -141,28 +141,16 @@ without API secrets, runtime tests or device access.
 Public contracts: [Hierarchical Configuration](https://docs.bota.dev/guides/hierarchical-config),
 [authentication](https://docs.bota.dev/authentication),
 [device settings](https://docs.bota.dev/api-reference/devices/update) and
-[OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+[OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
 `/config/{section}` and `DeviceSettings.connection`. The OpenAPI single-section
-response is generic; the direct envelope is established by the guide and the
-reviewed controller. The public documentation checkout was
+response is generic; the direct envelope is established by the guide. The public documentation checkout was
 `7114baf52c6783fdd41224d00ca029c9e3ca101c`.
 
-Read-only backend source review at
-`1ac67c92c6d72858e29dc264037cb82b6c449825` covered
-[`config/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/index.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`definitions/connection.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/connection.ts),
-[`hierarchy.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/hierarchy.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts)
-and [`auth.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/middleware/auth.ts).
-The config route explicitly requires `config:read`, derives the project from
-authenticated context, and rejects non-secret/non-restricted token types.
-Secret keys have full access; restricted keys must hold that scope. The response
-normally has description/merge metadata, with no project/section identity or
-generation marker. This source boundary does not authenticate a customer
-application's caller, prove the operator's configured key mapping, or prove the
-deployed server runs the reviewed revision. Private maintainer links are review
-evidence only; the example does not depend on private source at runtime.
+The route requires the `config:read` scope and uses the project of the
+authenticated secret or restricted key. The response normally has
+description/merge metadata, with no project/section identity or generation
+marker. It does not authenticate a customer application's caller or prove the
+operator's configured key mapping.
 
 The compound-engineering 1.2.9 review used the
 [repository architecture](../../ARCHITECTURE.md), public contracts and the

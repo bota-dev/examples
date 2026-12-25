@@ -185,12 +185,8 @@ architecture conformance.
 See [Get summary](https://docs.bota.dev/api-reference/ai/summaries/get),
 [Get transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get),
 [Get recording](https://docs.bota.dev/api-reference/recordings/get),
-[OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
-and [API authentication](https://docs.bota.dev/authentication). Backend source
-evidence includes the [summary router](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/routes/v1/summaries/index.ts),
-[transcription router](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/routes/v1/transcriptions/index.ts),
-[recording router](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/routes/v1/recordings/index.ts)
-and [project-scoped repository lookup](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/repositories/base.repository.ts).
+[OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
+and [API authentication](https://docs.bota.dev/authentication).
 
 ## Hosted syntax evidence
 
