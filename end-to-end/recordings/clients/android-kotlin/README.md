@@ -18,17 +18,17 @@ open this directory directly; it does not need npm or a sibling repository.
 The 8.14.6 public wrapper scripts/JAR are regenerated from the checksummed
 distribution; the strict ShellCheck source pin tracks that exact launcher.
 
-Kotlin **2.4.21** uses the typed `compilerOptions.jvmTarget` setting with
+Kotlin **2.5.0** uses the typed `compilerOptions.jvmTarget` setting with
 `JVM_17`, preserving the Java/Kotlin target. Its matching standard library is
 locked and included in the reviewed public Maven provenance inventory. Gradle
-8.14.6 and AGP 8.13.2 remain within Kotlin 2.4.21's
+8.14.6 and AGP 8.13.2 remain within Kotlin 2.5.0's
 [supported range](https://kotlinlang.org/docs/gradle-configure-project.html).
 
 Serialization **1.13.0** uses Kotlin 2.4 metadata. Its exact public POMs and
 consumed binary hashes are included in the reviewed provenance inventory.
 
 Coroutines **1.11.0** uses Kotlin 2.2 metadata, compatible with the retained
-Kotlin 2.4.21 compiler and JVM 17 target. Its four resolved Android/core/BOM
+Kotlin 2.5.0 compiler and JVM 17 target. Its four resolved Android/core/BOM
 modules have reviewed public Maven POMs and publication dates; the two consumed
 JARs match public artifact hashes and the strict bundled-notice inventory.
 

@@ -7,7 +7,7 @@
     "gradle": "8.14.6",
     "gradleDistributionSha256": "7988ed071b2a07900e2ec715fca15c6ab72bce6db433af301fa7fa7e9407bd24",
     "androidGradlePlugin": "8.13.2",
-    "kotlin": "2.4.21",
+    "kotlin": "2.5.0",
     "jdk": "17",
     "androidCompileSdk": 36,
     "auditLimit": "These pinned build tools, Android SDK and JDK are outside the recursive app/test license inventory."
@@ -57,21 +57,21 @@
       "publishedSha1": "c342a2ad17ec08db105146e27c7ba9c535c9bb46"
     },
     {
-      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:2.4.21",
-      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.pom",
-      "pomSha256": "b92b23ec9c444b2578b9852447565efc72c24b3ea77b4c3bf4e644f685eeef07",
-      "publishedAt": "2026-10-08T07:57:54Z",
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
+      "pomUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.pom",
+      "pomSha256": "973b92508b62cc1571f5aad582a8e1c0702b7fc327ff06c40ba488e0272cb292",
+      "publishedAt": "2026-12-02T08:50:29Z",
       "publicationEvidence": "Public Central POM Last-Modified timestamp",
       "license": "Apache-2.0",
       "pomLicenseNames": [
         "Apache-2.0"
       ],
-      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.pom",
-      "licenseSourceSha256": "b92b23ec9c444b2578b9852447565efc72c24b3ea77b4c3bf4e644f685eeef07",
+      "licenseSource": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.pom",
+      "licenseSourceSha256": "973b92508b62cc1571f5aad582a8e1c0702b7fc327ff06c40ba488e0272cb292",
       "bundledNotices": [],
-      "artifactUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.jar",
-      "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
-      "publishedSha1": "c343e135bd1e7dd94b7ed76b4159068d888d09db"
+      "artifactUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.jar",
+      "sha256": "6163cdd7e635d01bf9f0329f9b4e7f67bb46454497c235e82d129fee470183a7",
+      "publishedSha1": "79dede92923d18faac0c7e49539cdbde2691f6c8"
     },
     {
       "coordinate": "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
