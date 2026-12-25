@@ -234,10 +234,8 @@ Web install root; do not run it alongside the combined host on the same state.
 All accounts in this reference map to one configured Bota project. A restricted
 key needs the public `recordings:read`, `recordings:write`,
 `transcriptions:read`, `transcriptions:write`, `summaries:read` and
-`summaries:write` scopes. Ask requires an authorized project key; no invented
-`ask:read` scope is added. Consult the current public contract when restricting
-keys: earlier inspected transcription/summary routes omitted read-scope guards,
-and local owner checks do not prove deployed scope enforcement.
+`summaries:write` scopes, plus `ask:read` and `ask:write` when Ask is used. See
+[Authentication](https://docs.bota.dev/authentication).
 
 Accounts, `.env` and live `.state/` must be private. POSIX checks require private
 owned files/directories. On Windows provision private ACLs; modes alone do not

@@ -147,11 +147,9 @@ Read-only backend source was inspected at
 `1ac67c92c6d72858e29dc264037cb82b6c449825`: GET controllers return repository
 resources using the authenticated project; base/recording repositories filter
 by `project_id`, with deleted recordings excluded; summary/transcription models
-use the four documented statuses. The recording GET route explicitly checks
-`recordings:read`. Summary/transcription routers lack corresponding explicit
-`requireScopes` guards in this source checkout. Keep all three **documented**
-permissions on the configured key; source inspection does not prove deployed
-scope enforcement, and this example does not repair that server discrepancy.
+use the four documented statuses.
+A restricted key needs `recordings:read`, `transcriptions:read` and
+`summaries:read`; see [Authentication](https://docs.bota.dev/authentication).
 
 Public contracts: [Get Summary](https://docs.bota.dev/api-reference/ai/summaries/get),
 [Get Transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get) and
