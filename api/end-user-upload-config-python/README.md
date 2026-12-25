@@ -160,14 +160,13 @@ Optional private maintainer evidence at backend
 `api/src/repositories/{end-user,entity-config}.repository.ts`,
 `api/src/config-schema/definitions/upload.ts` and
 `api/src/services/config.service.ts`. These are not installation prerequisites
-or proof of the deployed revision. The tracked end-user GET is project-scoped
-but lacks explicit `end_users:read` middleware, despite that public scope
-requirement. The config route explicitly guards `config:read` and resolves
+or proof of the deployed revision. The end-user GET is project-scoped and needs
+`end_users:read`. The config route explicitly guards `config:read` and resolves
 against the authenticated expected project and current nondeleted end user in
 one repository query. Its generation-stamped override filtering is specific to
 processing; this upload section exposes no generation to correlate with the
 entity reads. Keep both documented scopes operationally; this script cannot inspect
-a key's scopes or correct the server's enforcement gap.
+a key's scopes.
 
 ## Hosted syntax evidence
 

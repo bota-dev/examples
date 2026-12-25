@@ -76,8 +76,8 @@ This is a local, single-user test backend, not a deployed multi-user service.
   control or WiFi/4G fallback.
 - A server-held secret or restricted Bota project key. Restricted keys need the
   `recordings:read`, `transcriptions:read`, `transcriptions:write`,
-  `summaries:read` and `summaries:write` for library use. Ask uses the authorized
-  project key; do not invent an `ask:read` scope. Native sync also needs the
+  `summaries:read` and `summaries:write` for library use, plus `ask:read` and
+  `ask:write` for Ask. Native sync also needs the
   documented device/recording write permissions and `config:read`.
 - Keep automatic processing and other job writers unchanged during an explicit
   processing run. Library actions reuse existing source-linked jobs and do not

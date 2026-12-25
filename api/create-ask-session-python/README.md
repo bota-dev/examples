@@ -16,7 +16,7 @@ remain unverified.
 
 Use Python **3.12 or newer** and its standard library. There is no package
 installation, SDK dependency or root workspace setup. Use a server-held project
-API key authorized for public Ask creation/get/list and for `recordings:read`
+API key. A restricted key needs `ask:read`, `ask:write`, `recordings:read`
 and `end_users:read`. The configured recording must exist in that exact project
 and have the configured end user as its owner. Empty creation does not require
 completed upload, transcription or an answer-ready recording in the tracked
@@ -182,12 +182,9 @@ contradictions. Terminal `next_cursor` may be absent or null. The separate list
 and owner association for empty creation; the completed-transcription check is
 in the later message-context path. No completion/readiness gate is invented here.
 
-The public end-user GET contract names `end_users:read`; that permission is
-required by this example's documented setup. The tracked route has no explicit
-per-route `requireScopes` gate for that GET, unlike recording GET's
-`recordings:read` gate. Source review does not establish deployed permission
-enforcement. The internal design retains historical `/v1/sessions` sketches;
-this example uses the current public `/v1/ask/sessions` route.
+A restricted key needs `end_users:read`, `recordings:read`, `ask:read` and
+`ask:write`; see [Authentication](https://docs.bota.dev/authentication). This
+example uses the current public `/v1/ask/sessions` route.
 
 See [Create session](https://docs.bota.dev/api-reference/ask/create-session),
 [Get session](https://docs.bota.dev/api-reference/ask/get-session),

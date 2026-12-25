@@ -157,11 +157,9 @@ stderr message and means failure or uncertainty.
 Public contracts: [get recording](https://docs.bota.dev/api-reference/recordings/get)
 and [get transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get).
 Tracked backend baseline `1ac67c92c6d72858e29dc264037cb82b6c449825` uses
-project-scoped repositories and stores supplied segment JSON. Recording GET has
-an explicit `recordings:read` guard. The transcription router currently lacks
-an explicit per-route `transcriptions:read` guard despite the public requirement.
-Supply both scopes and separately review deployed enforcement; this example
-does not repair that platform gap or require private source at runtime.
+project-scoped repositories and stores supplied segment JSON.
+A restricted key needs both `recordings:read` and `transcriptions:read`; see
+[Authentication](https://docs.bota.dev/authentication).
 
 The compound-engineering review compares the public contracts, repository
 architecture and requested creation-only acceptance criteria to [main.py](main.py).

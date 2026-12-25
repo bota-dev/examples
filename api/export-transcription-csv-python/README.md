@@ -152,11 +152,9 @@ sanitized stderr message. No cloud resource requires cleanup.
 Public contracts: [get recording](https://docs.bota.dev/api-reference/recordings/get)
 and [get transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get).
 Tracked backend baseline `1ac67c92c6d72858e29dc264037cb82b6c449825` uses
-project-scoped repositories and stores supplied segment JSON. Recording GET has
-an explicit `recordings:read` guard. The transcription router currently lacks an
-explicit per-route `transcriptions:read` guard despite that public requirement.
-Supply both scopes and review deployed enforcement separately; this example does
-not repair platform authorization and does not depend on private source at runtime.
+project-scoped repositories and stores supplied segment JSON.
+A restricted key needs both `recordings:read` and `transcriptions:read`; see
+[Authentication](https://docs.bota.dev/authentication).
 
 | Requirement | October 9, 2026 evidence | Status |
 | --- | --- | --- |
