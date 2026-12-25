@@ -294,7 +294,9 @@ export async function runMain(args = process.argv.slice(2), env = process.env) {
     console.error(
       error?.code === 'EADDRINUSE'
         ? 'Application port is already in use. Stop the old listener or change PORT and APP_ORIGIN together.'
-        : 'Combined startup failed. Check configuration, installed Web dependencies and original private journals.',
+        : error?.code === 'untrusted_folder'
+          ? error.message
+          : 'Combined startup failed. Check configuration, installed Web dependencies and original private journals.',
     );
     process.exitCode = 1;
   }
