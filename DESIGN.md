@@ -142,8 +142,9 @@ production account product or forced cross-platform consumer-app parity is neede
 | Windows | API web app and supported Chromium Web Bluetooth sample | Native Windows/Electron device SDK support is planned upstream |
 
 Keep SDK capability, implemented host and verification as separate facts.
-Ten existing device SDK roots use exact public beta.19; the optional Web app
-integration uses exact public beta.20. Legacy `apps/` retains
+The seven device starters and the legacy app use exact public beta.19, the React
+Native recording app beta.20, the Flutter recording app beta.21 and the optional
+Web app integration beta.22. Legacy `apps/` retains
 compatibility code with its local-only authentication/provisioning limits.
 The [SDK adoption review](docs/design-reviews/2026-10-14-beta18-sdk-adoption.md)
 separates package/build checks from physical acceptance and generated-JS migration.

@@ -18,7 +18,7 @@ aligns the remaining six SDK roots to beta.19 and adds the shared Swift metadata
 catalog's iOS host. No recording transfer or new device acceptance is implied.
 The [native/cloud and Web-device pass](docs/design-reviews/2026-10-20-native-cloud-web-device.md)
 adds small Kotlin Android and Swift iOS/macOS cloud readers plus optional Web
-connection/status. The new Web feature uses public beta.20; existing SDK roots
+connection/status. The Web feature now uses public beta.22; the device starters
 retain beta.19. These features do not supply complete native recording parity.
 
 ## 1. Consolidate the existing backend features compatibly
@@ -178,8 +178,9 @@ not implement or approve a particular vertical app.
 ## Delivery rules
 
 Preserve existing launch paths, catalog identities, locks and exact SDK pins
-outside explicitly qualified changes. Ten existing SDK roots pin beta.19; the
-new optional Web app integration pins beta.20.
+outside explicitly qualified changes. The seven device
+starters and the legacy app pin beta.19, the React Native recording app beta.20,
+the Flutter recording app beta.21 and the optional Web app integration beta.22.
 The implemented core adds its own catalog entry and frozen dev-tool lock.
 Further consolidation or moves require compatible links,
 catalog/workflow updates and preserved state; legacy retirement retains its

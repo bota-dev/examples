@@ -60,8 +60,8 @@ to `/v1/health`, follow redirects, retry, poll, schedule or create automation.
 
 The [public API status documentation](https://docs.bota.dev/api-reference/api-status)
 documents the root endpoint and broadly describes `200 OK` as operational.
-This example additionally validates a **source-specific** response profile from
-[`api/src/server.ts` at `1ac67c92`](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/server.ts#L126):
+This example additionally validates a specific response profile, which is
+narrower than the public page:
 
 | HTTP status | Required response | Exit code |
 | --- | --- | --- |
@@ -69,12 +69,9 @@ This example additionally validates a **source-specific** response profile from
 | `503` | Exactly `status: "unhealthy"`, `database: "disconnected"`, and the same known billing choices | `2` |
 | Any other status, unsupported shape or transport failure | No supported report is emitted | `1` |
 
-The source's
-[`healthCheck()`](https://github.com/bota-dev/bota/blob/1ac67c92c6d72858e29dc264037cb82b6c449825/api/src/config/database.ts#L59)
-attempts `SELECT 1`. The pairing of HTTP status and database/status fields is
-checked; missing, extra or unsupported fields fail. The billing value is
-validated for compatibility and omitted from output. This profile is not a
-claim that a deployed server matches that source or a new public schema promise.
+The pairing of HTTP status and database/status fields is checked; missing, extra
+or unsupported fields fail. The billing value is validated for compatibility and
+omitted from output. This profile is not a public schema promise.
 
 The selected JSON output contains `selected_report.status`,
 `selected_report.database`, `http_status`, local `observed_at_utc` and

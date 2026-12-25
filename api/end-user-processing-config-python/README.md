@@ -166,20 +166,5 @@ Public basis: [Hierarchical Configuration](https://docs.bota.dev/guides/hierarch
 [repository architecture](../../ARCHITECTURE.md). Reviewed documentation checkout:
 `3cc7fe23d88783290aff09c679851bd266b784e4`.
 
-Optional private maintainer evidence at backend `1ac67c92` includes
-[`end-users/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/end-users/index.ts),
-[`end-user.repository.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/repositories/end-user.repository.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`entity-config.repository.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/repositories/entity-config.repository.ts)
-and [`definitions/processing.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/processing.ts).
-The normative processing amendment is in the internal Hierarchical Configuration
-Management Design. None of these private sources are runtime prerequisites or
-proof of deployed compatibility.
-
-The tracked end-user GET is project-scoped but lacks an explicit
-`end_users:read` middleware guard, whereas the public contract requires that
-scope. The config route explicitly requires `config:read` and resolves against
-the authenticated expected project with current assignment-lineage fencing.
-The example still requires both documented scopes operationally; it cannot
-inspect a key's scopes or fix server enforcement. That backend scope discrepancy
-is a separate platform follow-up, not an example permission guarantee.
+The example requires both documented scopes, `end_users:read` and `config:read`.
+It cannot inspect a key's scopes.

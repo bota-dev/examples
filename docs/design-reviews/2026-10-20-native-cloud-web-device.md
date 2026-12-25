@@ -176,7 +176,7 @@ macOS/Xcode and is not inferred from structural checks.
   with five successful cases, the exact raw completion receipt, installed APK
   identity checks and successful owned-emulator shutdown. No checks are waived.
 - Public docs source is pushed directly at
-  [`f69984c`](https://github.com/bota-dev/docs/commit/f69984c2b514bdf7d01bef9a1af1f5a71d0cbdf4),
+  `f69984c`,
   preserving the concurrent owner's WiFi contract edits. Both changed MDX pages
   compile after that rebase. This source update is not a Mintlify production release.
 

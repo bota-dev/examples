@@ -155,7 +155,7 @@ The compound-engineering **1.2.9** review on **2026-10-08** compared the
 [repository architecture](../../ARCHITECTURE.md), public
 [Hierarchical Configuration guide](https://docs.bota.dev/guides/hierarchical-config),
 [device settings reference](https://docs.bota.dev/api-reference/devices/update)
-and [OpenAPI](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+and [OpenAPI](https://docs.bota.dev/api-reference/openapi.json)
 with the implementation. Reviewed documentation checkout: `c730fb50`; backend
 `1ac67c92` was inspected read-only for the public controller, resolver, route
 scopes and upload definition. Private sources are review evidence, not reader

@@ -141,15 +141,5 @@ Public contract basis: [Hierarchical Configuration](https://docs.bota.dev/guides
 are in [ARCHITECTURE.md](../../ARCHITECTURE.md). Documentation source is not
 deployment evidence.
 
-Optional maintainer source review at backend `1ac67c92` covered
-[`config/index.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/index.ts),
-[`config/controller.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/routes/v1/config/controller.ts),
-[`processing.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/definitions/processing.ts),
-[`hierarchy.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/config-schema/hierarchy.ts),
-[`config.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/config.service.ts),
-[`auto-processing.service.ts`](https://github.com/bota-dev/bota/blob/1ac67c92/api/src/services/auto-processing.service.ts),
-and the transcription/summary service route-pin checks. The private
-[Hierarchical Configuration design](https://github.com/bota-dev/internal-docs/blob/main/Hierarchical%20Configuration%20Management%20Design.md)
-separates enabled intent, approved provider egress and immutable recording-origin
-lineage. These references are not install/runtime prerequisites. This reader
-closes no platform provider, processing or device enforcement gate.
+Enabled intent does not show that a provider is available or that a device
+applied the setting. This reader closes no platform provider, processing or device enforcement gate.

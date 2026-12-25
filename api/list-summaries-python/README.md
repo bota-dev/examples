@@ -184,5 +184,5 @@ key's project association must already be known.
 See [Get summary](https://docs.bota.dev/api-reference/ai/summaries/get),
 [Get transcription](https://docs.bota.dev/api-reference/ai/transcriptions/get),
 [Get recording](https://docs.bota.dev/api-reference/recordings/get), the
-[public OpenAPI list/schema](https://github.com/bota-dev/docs/blob/main/api-reference/openapi.json)
+[public OpenAPI list/schema](https://docs.bota.dev/api-reference/openapi.json)
 and [API authentication](https://docs.bota.dev/authentication).
