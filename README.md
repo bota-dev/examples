@@ -256,6 +256,7 @@ provides API/SDK installation guidance.
 | [Mobile recording apps](end-to-end/react-native-recording-sync/README.md) | Retained backend and setup; RN/Flutter Android/iOS recording apps with import/playback and optional supported device paths | No; device path optional |
 | [Bota Recordings web sample](end-to-end/web-reference/README.md) | React + Node recording app with import/playback, Transcript/Summary/Ask and optional desktop Chromium device connection/status | No; device feature requires hardware |
 | [Integrated Recordings sample](end-to-end/recordings/README.md) | Shared backend, RN/Flutter apps and small Kotlin Android/Swift iOS/macOS cloud readers | No |
+| [Bind a device to a user](end-to-end/device-binding/README.md) | Backend that registers a device, binds it with an encrypted credential, confirms or cancels, and unpairs | Yes, to finish a binding |
 
 </details>
 
