@@ -125,6 +125,10 @@ the Web app with in-memory synthetic state. It supplies no mobile Bearer/device
 authority; RN/Flutter **Try sample recordings** modes remain independently local.
 The demo proves no live API/provider/storage or physical result.
 
+Demo mode accepts a checkout inside group-writable folders that you own, the
+default on Ubuntu. Configured use refuses them, because another user could replace
+its private files; the message names the folder and the `chmod` command to run.
+
 For configured use, prepare a private `.env` from the package's environment
 template, then use `npm run dev` for development or `npm start` after building
 the Web assets in their existing root. `npm run account -- <username> <eu_id>`

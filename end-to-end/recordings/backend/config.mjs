@@ -42,7 +42,7 @@ function ownedPrivate(info) {
   );
 }
 
-function directory(path, { privateParent = false } = {}) {
+function directory(path, { privateParent = false, synthetic = false } = {}) {
   let current = path;
   let first = true;
   for (;;) {
@@ -52,11 +52,22 @@ function directory(path, { privateParent = false } = {}) {
       'Configured path ancestors must be existing regular directories.',
     );
     if (process.platform !== 'win32') {
-      const owned = info.uid === BigInt(process.getuid()) || info.uid === 0n;
+      const own = info.uid === BigInt(process.getuid());
       const sticky = (info.mode & 0o1000n) !== 0n;
-      reject(
-        owned && ((info.mode & 0o022n) === 0n || sticky),
-        'Configured path ancestors must be trusted.',
+      ensure(
+        own || info.uid === 0n,
+        500,
+        'untrusted_folder',
+        `Configured path ancestors must be trusted. Another user owns the folder ${JSON.stringify(current)}. Move the checkout to a folder you own.`,
+      );
+      // Demo mode holds no credentials or saved state, so it accepts the
+      // group-writable folders that a 0002 umask (the Ubuntu default) creates.
+      const writable = synthetic && own ? 0o002n : 0o022n;
+      ensure(
+        (info.mode & writable) === 0n || sticky,
+        500,
+        'untrusted_folder',
+        `Configured path ancestors must be trusted. Other users can change the folder ${JSON.stringify(current)}. To fix it, run: chmod go-w ${JSON.stringify(current)}`,
       );
     }
     if (first && privateParent)
@@ -275,7 +286,7 @@ export function readIntegratedConfig(env, { demo = false, initialize = false } =
     env.WEB_LAUNCH_DIR ?? (synthetic ? sourceWebBase : undefined),
     'WEB_LAUNCH_DIR',
   );
-  directory(webBase);
+  directory(webBase, { synthetic });
   if (synthetic) {
     privatePublicationPaths(webBase, join(webBase, '.state'), [
       join(webBase, 'accounts.json'),

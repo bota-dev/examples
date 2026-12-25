@@ -462,6 +462,23 @@ test('POSIX private accounts under a trusted 0755 launch directory retain legacy
   assert.throws(() => readIntegratedConfig(f.env), /ancestors must be trusted/);
 });
 
+test('demo accepts an own group-writable folder; configured mode names the folder and the fix', (t) => {
+  if (process.platform === 'win32')
+    return t.skip('POSIX modes are exercised on the Linux CI runner.');
+  const f = fixture(t);
+  const demo = () => readIntegratedConfig({ WEB_LAUNCH_DIR: f.webBase }, { demo: true });
+  chmodSync(f.webBase, 0o775);
+  assert.equal(demo().web.mode, 'demo');
+  assert.throws(
+    () => readIntegratedConfig(f.env),
+    (error) =>
+      error.code === 'untrusted_folder' &&
+      error.message.endsWith(`chmod go-w ${JSON.stringify(f.webBase)}`),
+  );
+  chmodSync(f.webBase, 0o777);
+  assert.throws(demo, /ancestors must be trusted/);
+});
+
 test('POSIX account files and journal parents must remain owned and private', (t) => {
   if (process.platform === 'win32')
     return t.skip('Windows ACL privacy is an operator gate, not a Node stat claim.');
