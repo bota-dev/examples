@@ -1013,6 +1013,20 @@
       "verification_reference": "end-to-end/recordings/README.md",
       "platform": "Android / iOS / macOS / Web compatibility adapter",
       "workflow": ".github/workflows/recordings-backend.yml"
+    },
+    {
+      "id": "device-binding",
+      "path": "end-to-end/device-binding",
+      "title": "Bind a device to a user",
+      "purpose": "Backend that registers a device, binds it with an encrypted credential, confirms or cancels, and unpairs",
+      "category": "end-to-end",
+      "language": "JavaScript",
+      "physical_device_required": true,
+      "readme": "end-to-end/device-binding/README.md",
+      "setup_reference": "end-to-end/device-binding/README.md",
+      "verification_reference": "end-to-end/device-binding/README.md",
+      "platform": "Node.js backend",
+      "workflow": ".github/workflows/device-binding.yml"
     }
   ]
 }
