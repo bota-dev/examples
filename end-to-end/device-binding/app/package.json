@@ -1,0 +1,33 @@
+{
+  "name": "@bota-examples/device-binding-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": { "node": ">=22.23.2" },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test pairing.test.mjs",
+    "export": "expo export --platform android --max-workers 2",
+    "export:ios": "expo export --platform ios --max-workers 1"
+  },
+  "dependencies": {
+    "@bota.dev/react-native-app-sdk": "2.0.0-beta.27",
+    "expo": "57.0.34",
+    "expo-build-properties": "57.0.24",
+    "expo-crypto": "57.0.4",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-ble-plx": "3.5.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "minimatch": "11.0.14"
+  }
+}

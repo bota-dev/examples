@@ -4,8 +4,10 @@ Pair a Bota device with one of your users: register it, bind it with an encrypte
 credential, and unpair it again. Your backend keeps the Bota API key. The app never
 sees the key and cannot read the credential it passes to the device.
 
-This folder has the **backend** today. The React Native app comes next; see
-[issue 138](https://github.com/bota-dev/examples/issues/138).
+- [app](app) — React Native app for Android and iOS. It finds the device, checks its
+  serial number, pairs it and can unpair it.
+- [backend](backend) — small Node.js server that keeps the API key and decides who gets
+  the device.
 
 ## How it works
 
@@ -34,6 +36,38 @@ npm start
 ```
 
 It listens on `http://127.0.0.1:8788`.
+
+## Run the app
+
+You need a Bota Pin or Note that is not paired with anyone, a phone, and Android Studio
+with JDK 17, or a Mac with Xcode. Android 8 or iOS 16.4 is the minimum. Expo Go does not
+work, because the app includes the Bota SDK's native code.
+
+```sh
+cd end-to-end/device-binding/app
+npm ci
+adb reverse tcp:8788 tcp:8788   # Android phone on USB: reach the backend on your computer
+npm run android                 # or: npm run ios
+```
+
+In the app, enter the backend address, your `APP_ACCESS_TOKEN` and the serial number
+printed on the device. Then **Search**, **Connect** and **Pair**. Your phone may ask you to
+accept a Bluetooth request.
+
+A real iPhone cannot use `127.0.0.1`. Put the backend behind HTTPS and enter that address.
+
+The app connects through the SDK's secure Bluetooth option, which stops if the link is not
+encrypted. If you see an error about Bluetooth security support, update the device firmware.
+The app uses `@bota.dev/react-native-app-sdk@2.0.0-beta.27`.
+
+### If something goes wrong
+
+| What happened | What to do |
+| --- | --- |
+| The device lost its connection while pairing | Connect and pair again. If it kept the unfinished credential, the app clears it with a grant from your backend. |
+| "The backend did not answer" after the device was ready | Press **Finish pairing**. Nothing is cancelled, because the backend may have finished. |
+| The app closed before it finished | Pair again. The unfinished pairing ends by itself. |
+| Unpairing stopped halfway | Connect and press **Unpair** again. |
 
 ## Backend routes
 
@@ -64,8 +98,9 @@ does not save the credential.
 - The database belongs to one running backend. With several servers, use your own database
   and a lock per device.
 
-Copy [binding.mjs](backend/binding.mjs) for the API calls and [server.mjs](backend/server.mjs)
-for the routes.
+Copy [binding.mjs](backend/binding.mjs) for the API calls, [server.mjs](backend/server.mjs)
+for the routes, [bota.ts](app/bota.ts) for the SDK setup and [pairing.ts](app/pairing.ts)
+for the steps in the app.
 
 ## Checks
 
@@ -73,9 +108,16 @@ for the routes.
 cd end-to-end/device-binding/backend
 npm run check
 npm test
+
+cd ../app
+npm run typecheck
+npm test
+npm run export
+npm run export:ios
 ```
 
-The tests use a local fake Bota API. They cover expired and replaced attempts, lost
-answers, a restart, and devices that belong to someone else.
+The tests use a local fake Bota API and a fake device. They cover expired and replaced
+attempts, lost answers, a restart, a device that did not store the credential, and devices
+that belong to someone else. CI also builds the Android app and the iOS simulator app.
 
-**Not tested yet:** the live API and a real device.
+**Not tested yet:** the live API, a real device and a real iPhone.
