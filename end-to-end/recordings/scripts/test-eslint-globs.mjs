@@ -16,9 +16,10 @@ for (const parent of parents) {
   test(parent + ' bounds advisory globparts amplification', () => {
     const owner = createRequire(require.resolve(parent));
     const { Minimatch } = owner('minimatch');
-    const pattern = Array(8).fill('**/../a/b').join('/');
-    const matcher = new Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 16 });
-    assert.equal(matcher.set.length, 16);
+    const limits = { optimizationLevel: 2, braceExpandMax: 16 };
+    const repeated = (count) => Array(count).fill('**/../a/b').join('/');
+    assert.equal(new Minimatch(repeated(4), limits).set.length, 16);
+    assert.throws(() => new Minimatch(repeated(8), limits), RangeError);
     const ordinary = new Minimatch('**/../a/b/**/../c/d', { optimizationLevel: 2 });
     assert.equal(ordinary.match('../a/b/../c/d'), true);
     assert.equal(ordinary.match('x/a/b/y/c/d'), true);
@@ -30,12 +31,12 @@ test('affected installed parents use the reviewed fixed matcher and helper', () 
   for (const parent of parents) {
     const owner = createRequire(require.resolve(parent));
     const manifest = owner.resolve('minimatch/package.json');
-    assert.equal(JSON.parse(readFileSync(manifest)).version, '11.0.1');
+    assert.equal(JSON.parse(readFileSync(manifest)).version, '11.0.15');
     const matcher = createRequire(manifest);
     assert.equal(
       JSON.parse(readFileSync(matcher.resolve('@isaacs/nonrecursive-glob-match/package.json')))
         .version,
-      '1.0.1',
+      '1.1.4',
     );
     assert.equal(
       JSON.parse(readFileSync(matcher.resolve('brace-expansion/package.json'))).version,
