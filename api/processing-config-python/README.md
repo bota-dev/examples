@@ -68,7 +68,8 @@ All four resolved features must include actual boolean enabled flags:
 `auto_transcription`, `auto_summary`, `auto_embedding` and `auto_enhancement`.
 The output is explicitly named `selected_processing`. It may also include:
 
-- ASR provider: `whisper`, `deepgram`, `assemblyai` or `elevenlabs`.
+- ASR provider: `deepgram`, `assemblyai`, `elevenlabs` or `whisper`. `whisper`
+  is retired, but a saved setting can still contain it.
 - Summary provider: `gemini`, `openai` or `claude`.
 - Enhancement provider: `cleanvoice`.
 - Summary template: the documented built-ins `general_notes`, `sales_call`,
