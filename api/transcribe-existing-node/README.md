@@ -79,7 +79,7 @@ Keep keys out of mobile/browser apps, committed files, shell history and logs.
 | `BOTA_END_USER_ID` | Fixed authorized `eu_*` recording owner |
 | `BOTA_RECORDING_ID` | Existing owned uploaded-compatible `rec_*` source |
 | `BOTA_TRANSCRIPTION_LANGUAGE` | Empty omits `language`; otherwise a 2–10-character code such as `en` or `en-US` |
-| `BOTA_TRANSCRIPTION_PROVIDER` | Empty omits `provider`; otherwise `whisper`, `deepgram`, `assemblyai` or `elevenlabs` |
+| `BOTA_TRANSCRIPTION_PROVIDER` | Empty omits `provider`; otherwise `deepgram`, `assemblyai` or `elevenlabs`. `whisper` is [retired](https://docs.bota.dev/changelog) and accepted only to resume a journal that already holds a Whisper job |
 | `TRANSCRIPTION_STATE_PATH` | Private SQLite file, default `.state/transcription.sqlite`; its parent must already exist |
 
 Create the journal directory privately. On POSIX, for example:
@@ -116,7 +116,7 @@ Successful stdout resembles:
   "transcription_id": "txn_abc123",
   "recording_id": "rec_abc123",
   "status": "completed",
-  "provider": "whisper",
+  "provider": "deepgram",
   "language": "en",
   "word_count": 6
 }

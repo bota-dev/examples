@@ -1,6 +1,7 @@
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 const MAX_ITEMS = 200;
 const STATUSES = new Set(['pending', 'processing', 'completed', 'failed']);
+// `whisper` is retired for new jobs; older transcriptions still report it.
 const PROVIDERS = new Set(['whisper', 'deepgram', 'assemblyai', 'elevenlabs']);
 class SafeError extends Error {}
 const requireValue = (condition, message) => { if (!condition) throw new SafeError(message); };
