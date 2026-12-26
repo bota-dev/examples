@@ -25,8 +25,7 @@ Exactly two repository layers remain: general capabilities now, then vertical
 use cases and app types later. This integrated sample and its focused guides
 belong to the general layer. Guides/snippets link maintained feature modules;
 a few standalone quickstarts serve distinct languages/runtimes. Current catalog
-paths remain intact. The [approved decision](../../docs/design-decisions/2026-10-12-integrated-recordings.md)
-defines the foundation. `end-to-end/recordings/backend/` now contains the shared
+paths remain intact. `end-to-end/recordings/backend/` now contains the shared
 core and combined launcher; the rest of the target client/auth/store layout
 remains planned. Fresh peer claims refuse known/complete intent without Web ID
 adoption; own GET recovery remains available. Preserve original state preflight,
@@ -42,7 +41,6 @@ credential/input boundaries and the absence of external-writer guarantees.
 | Device SDK          | Optional public Web SDK exact-serial connection, current status and disconnect. No pairing proof, catalog, capture or device sync. |
 | Synthetic mode      | In-process API fixtures and synthetic results; no external upload/provider/device acceptance.                                      |
 
-The [root roadmap](../../ROADMAP.md) owns the remaining integrated-sample/platform work.
 Do not describe target features as available controls or add overlapping app
 roots to satisfy a coverage count.
 

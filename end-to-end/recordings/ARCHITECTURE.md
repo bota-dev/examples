@@ -60,5 +60,4 @@ private state/sidecars. It does not detect arbitrary copied private content or
 protect against another filesystem writer/races. Shutdown drains pending
 Web/mobile route work independently of socket disconnection before journal close.
 
-Follow [root architecture](../../ARCHITECTURE.md), [README](README.md) and the
-[combined-listener review](../../docs/design-reviews/2026-10-12-unified-recordings.md).
+Follow the [root architecture](../../ARCHITECTURE.md) and this [README](README.md).

@@ -10,8 +10,7 @@ Expo 57 app demonstrating `@bota.dev/react-native-app-sdk@2.0.0-beta.19`
 
 This update retains the public native-workflow compatibility entry, local-only
 backend and legacy provisioning/recovery limits. It does not adopt the
-generated-JavaScript `/runtime` entry. Current package and build evidence is in
-the [SDK adoption review](../../docs/design-reviews/2026-10-20-sdk19-catalog-ios.md).
+generated-JavaScript `/runtime` entry.
 The `appVersion` OTA policy now selects runtime 0.5.0: rebuild the native app
 before using this SDK update. Older native runtimes must not receive its JavaScript.
 

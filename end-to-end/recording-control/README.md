@@ -64,7 +64,7 @@ it. It never sends the request a second time by itself.
 | --- | --- | --- | --- |
 | 1 | Show the device and its last report | Check that the user owns the device | [Get device](https://docs.bota.dev/api-reference/devices/get) |
 | 2 | Send start or stop with a new key | Save the request, then send it once | [Create command](https://docs.bota.dev/api-reference/devices/create-command) |
-| 3 | Ask for the result every 2 seconds | Read that one command | [Get command](https://docs.bota.dev/api-reference/devices/get-command) |
+| 3 | Ask for the result every 2 seconds | Read that one command | [Command status](https://docs.bota.dev/api-reference/devices/create-command) |
 
 | Command status | What it means |
 | --- | --- |
@@ -117,8 +117,8 @@ cd ../watch   # on a Mac
 swift test
 ```
 
-The tests use a local fake Bota API and the app's sample data. They cover lost answers, a restart, late repeats,
-refused commands and devices that belong to someone else. CI also builds the Watch app for
-the simulator and for a real watch.
-
-**Not tested yet:** the live API, a real recording device and a real Apple Watch.
+**Tested:** unit tests with a fake Bota API and sample data, on Linux and macOS. They cover
+lost answers, a restart, late repeats, refused commands and devices that belong to someone
+else. The Watch app was opened in a Watch simulator, with sample data and with this
+backend. CI builds it for the simulator and for a real watch. Not tried with the live API,
+a real recording device or a real Apple Watch.
