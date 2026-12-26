@@ -5,22 +5,22 @@ import and playback, transcripts, general notes and
 [Ask](https://docs.bota.dev/api-reference/ask/create-session). Your Bota API key stays
 on the server. Start with [backend/main.mjs](backend/main.mjs).
 
-| API calls | File to copy |
-| --- | --- |
-| [List and read recordings](https://docs.bota.dev/api-reference/recordings/list) | [recordings.mjs](backend/features/recordings.mjs) |
-| Import and play audio | [upload.mjs](backend/features/upload.mjs), [playback.mjs](backend/features/playback.mjs), [http.mjs](backend/http.mjs) |
-| [Transcripts](https://docs.bota.dev/api-reference/ai/transcriptions/create) and [notes](https://docs.bota.dev/api-reference/ai/summaries/create) | [processing.mjs](backend/features/processing.mjs) |
-| Ask one recording | [ask.mjs](backend/features/ask.mjs) |
+| API calls                                                                                                                                        | File to copy                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| [List and read recordings](https://docs.bota.dev/api-reference/recordings/list)                                                                  | [recordings.mjs](backend/features/recordings.mjs)                                                                      |
+| Import and play audio                                                                                                                            | [upload.mjs](backend/features/upload.mjs), [playback.mjs](backend/features/playback.mjs), [http.mjs](backend/http.mjs) |
+| [Transcripts](https://docs.bota.dev/api-reference/ai/transcriptions/create) and [notes](https://docs.bota.dev/api-reference/ai/summaries/create) | [processing.mjs](backend/features/processing.mjs)                                                                      |
+| Ask one recording                                                                                                                                | [ask.mjs](backend/features/ask.mjs)                                                                                    |
 
 ## Run a client
 
-| Client | What it does |
-| --- | --- |
-| [Web (React)](../web-reference/README.md) | Import, playback, transcript, notes, Ask |
-| [React Native](clients/react-native/README.md) | The same; device sync on Android only |
-| [Flutter](clients/flutter/README.md) | The same; device connect and status only |
-| [Kotlin](clients/android-kotlin/README.md) | Read-only: library, transcript, notes |
-| [Swift](clients/apple-swift/README.md) | Read-only: library, transcript, notes |
+| Client                                         | What it does                             |
+| ---------------------------------------------- | ---------------------------------------- |
+| [Web (React)](../web-reference/README.md)      | Import, playback, transcript, notes, Ask |
+| [React Native](clients/react-native/README.md) | The same; device sync on Android only    |
+| [Flutter](clients/flutter/README.md)           | The same; device connect and status only |
+| [Kotlin](clients/android-kotlin/README.md)     | Read-only: library, transcript, notes    |
+| [Swift](clients/apple-swift/README.md)         | Read-only: library, transcript, notes    |
 
 Every phone app has a sample mode that needs no server.
 
@@ -52,20 +52,20 @@ memory. It serves only the web app.
 5. Start with `npm run dev`, or build the web app (`npm run build` in `web-reference`)
    and then `npm start`.
 
-| Setting | Meaning |
-| --- | --- |
-| `APP_MODE` | `live` |
-| `WEB_LAUNCH_DIR`, `MOBILE_LAUNCH_DIR` | The `web-reference` folder and the mobile `backend` folder |
-| `WEB_ACCOUNTS_FILE`, `WEB_STATE_DIR` | Optional; default `accounts.json` and `.state` in the web folder |
-| `MOBILE_JOURNAL_PATH`, `MOBILE_LIBRARY_JOURNAL_PATH` | Optional; default `data/recording-sync.sqlite` in the mobile folder, and that path plus `.library.sqlite` |
-| `BOTA_API_BASE_URL`, `BOTA_API_KEY`, `BOTA_PROJECT_ID` | API address ending in `/v1`, key and project |
-| `BOTA_STORAGE_HOSTS` | Exact storage hosts, needed for import and playback |
-| `BOTA_END_USER_ID` | The end user of the phone apps; one web account must map to this user |
-| `MOBILE_ACCOUNT_USERNAME` | Needed only if several accounts map to that user |
-| `APP_ACCESS_TOKEN` | Token for the phone apps, at least 32 characters |
-| `BOTA_DEVICE_ID` | Optional, for device sync |
-| `PORT`, `APP_ORIGIN` | Default `5173`; change both together |
-| `WEBHOOK_SECRET` | Optional, enables the webhook receiver |
+| Setting                                                | Meaning                                                                                                   |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `APP_MODE`                                             | `live`                                                                                                    |
+| `WEB_LAUNCH_DIR`, `MOBILE_LAUNCH_DIR`                  | The `web-reference` folder and the mobile `backend` folder                                                |
+| `WEB_ACCOUNTS_FILE`, `WEB_STATE_DIR`                   | Optional; default `accounts.json` and `.state` in the web folder                                          |
+| `MOBILE_JOURNAL_PATH`, `MOBILE_LIBRARY_JOURNAL_PATH`   | Optional; default `data/recording-sync.sqlite` in the mobile folder, and that path plus `.library.sqlite` |
+| `BOTA_API_BASE_URL`, `BOTA_API_KEY`, `BOTA_PROJECT_ID` | API address ending in `/v1`, key and project                                                              |
+| `BOTA_STORAGE_HOSTS`                                   | Exact storage hosts, needed for import and playback                                                       |
+| `BOTA_END_USER_ID`                                     | The end user of the phone apps; one web account must map to this user                                     |
+| `MOBILE_ACCOUNT_USERNAME`                              | Needed only if several accounts map to that user                                                          |
+| `APP_ACCESS_TOKEN`                                     | Token for the phone apps, at least 32 characters                                                          |
+| `BOTA_DEVICE_ID`                                       | Optional, for device sync                                                                                 |
+| `PORT`, `APP_ORIGIN`                                   | Default `5173`; change both together                                                                      |
+| `WEBHOOK_SECRET`                                       | Optional, enables the webhook receiver                                                                    |
 
 For a phone on USB, run `adb reverse tcp:5173 tcp:5173` and enter
 `http://127.0.0.1:5173` in the app (the apps suggest port `8787`).

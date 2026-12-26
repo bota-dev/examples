@@ -35,15 +35,15 @@ npm run dev                          # or: npm run build && npm start
 
 Sign in with the username and token.
 
-| Setting | Meaning |
-| --- | --- |
-| `APP_MODE` | `live` |
-| `BOTA_API_BASE_URL` | API address ending in `/v1`, HTTPS |
-| `BOTA_API_KEY`, `BOTA_PROJECT_ID` | Server key and its project |
-| `BOTA_STORAGE_HOSTS` | Exact storage host names, comma-separated; needed for upload and playback |
-| `WEBHOOK_SECRET` | Optional; without it the webhook receiver is off |
-| `PORT`, `APP_ORIGIN` | Default `5173` and `http://127.0.0.1:5173`; change both together |
-| `STATE_DIR`, `ACCOUNTS_FILE` | Optional; default `.state` and `accounts.json` |
+| Setting                           | Meaning                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------- |
+| `APP_MODE`                        | `live`                                                                    |
+| `BOTA_API_BASE_URL`               | API address ending in `/v1`, HTTPS                                        |
+| `BOTA_API_KEY`, `BOTA_PROJECT_ID` | Server key and its project                                                |
+| `BOTA_STORAGE_HOSTS`              | Exact storage host names, comma-separated; needed for upload and playback |
+| `WEBHOOK_SECRET`                  | Optional; without it the webhook receiver is off                          |
+| `PORT`, `APP_ORIGIN`              | Default `5173` and `http://127.0.0.1:5173`; change both together          |
+| `STATE_DIR`, `ACCOUNTS_FILE`      | Optional; default `.state` and `accounts.json`                            |
 
 To serve the web and phone apps together, use the
 [combined server](../recordings/README.md) instead. Do not run both on the same state.
@@ -54,15 +54,15 @@ A recording library. Uploading and processing are separate actions.
 
 ## Pick a recipe
 
-| Feature | Public calls | Backend | Frontend |
-| --- | --- | --- | --- |
-| List and read recordings | `GET /v1/recordings`, `/{id}` | [recordings.mjs](../recordings/backend/features/recordings.mjs) | [Recordings.tsx](web/features/recordings/Recordings.tsx) |
-| [Upload audio](https://docs.bota.dev/api-reference/recordings/create) | create, `upload-url`, storage `PUT`, `upload-complete` | [upload.mjs](server/features/upload.mjs) | [Upload.tsx](web/features/uploads/Upload.tsx) |
-| Play an import | `download-url?format=wav`, storage `GET` | [playback.mjs](server/features/playback.mjs) | [AudioPlayer.tsx](web/features/playback/AudioPlayer.tsx) |
-| [Transcribe](https://docs.bota.dev/api-reference/ai/transcriptions/create) | `GET`, `POST /v1/transcriptions` | [processing.mjs](../recordings/backend/features/processing.mjs) | [Transcript.tsx](web/features/transcription/Transcript.tsx) |
-| [General notes](https://docs.bota.dev/api-reference/ai/summaries/create) | `GET`, `POST /v1/summaries` | [processing.mjs](../recordings/backend/features/processing.mjs) | [Summaries.tsx](web/features/summaries/Summaries.tsx) |
-| [Ask](https://docs.bota.dev/api-reference/ask/create-session) | `POST /v1/ask/sessions`, `/{id}/messages` | [ask.mjs](../recordings/backend/features/ask.mjs) | [Ask.tsx](web/features/ask/Ask.tsx) |
-| Webhooks | your `POST /webhooks/bota` | [webhooks.mjs](server/features/webhooks.mjs) | [Activity.tsx](web/features/webhooks/Activity.tsx) |
+| Feature                                                                    | Public calls                                           | Backend                                                         | Frontend                                                    |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- | ----------------------------------------------------------- |
+| List and read recordings                                                   | `GET /v1/recordings`, `/{id}`                          | [recordings.mjs](../recordings/backend/features/recordings.mjs) | [Recordings.tsx](web/features/recordings/Recordings.tsx)    |
+| [Upload audio](https://docs.bota.dev/api-reference/recordings/create)      | create, `upload-url`, storage `PUT`, `upload-complete` | [upload.mjs](server/features/upload.mjs)                        | [Upload.tsx](web/features/uploads/Upload.tsx)               |
+| Play an import                                                             | `download-url?format=wav`, storage `GET`               | [playback.mjs](server/features/playback.mjs)                    | [AudioPlayer.tsx](web/features/playback/AudioPlayer.tsx)    |
+| [Transcribe](https://docs.bota.dev/api-reference/ai/transcriptions/create) | `GET`, `POST /v1/transcriptions`                       | [processing.mjs](../recordings/backend/features/processing.mjs) | [Transcript.tsx](web/features/transcription/Transcript.tsx) |
+| [General notes](https://docs.bota.dev/api-reference/ai/summaries/create)   | `GET`, `POST /v1/summaries`                            | [processing.mjs](../recordings/backend/features/processing.mjs) | [Summaries.tsx](web/features/summaries/Summaries.tsx)       |
+| [Ask](https://docs.bota.dev/api-reference/ask/create-session)              | `POST /v1/ask/sessions`, `/{id}/messages`              | [ask.mjs](../recordings/backend/features/ask.mjs)               | [Ask.tsx](web/features/ask/Ask.tsx)                         |
+| Webhooks                                                                   | your `POST /webhooks/bota`                             | [webhooks.mjs](server/features/webhooks.mjs)                    | [Activity.tsx](web/features/webhooks/Activity.tsx)          |
 
 Copy a feature with its imports: shared errors, [client.mjs](server/client.mjs),
 [auth.mjs](server/auth.mjs) and [store.mjs](server/store.mjs). Keep the owner checks and
