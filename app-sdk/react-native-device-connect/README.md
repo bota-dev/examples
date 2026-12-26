@@ -2,7 +2,7 @@
 
 Scan, pick a device, compare its serial number with the one you type, read its status
 and disconnect. It uses the [Bota App SDK](https://docs.bota.dev/api-reference/client-sdks)
-(`@bota.dev/react-native-app-sdk` 2.0.0-beta.19, beta). Copy [App.tsx](App.tsx) and
+(`@bota.dev/react-native-app-sdk` 2.0.0-beta.27, beta). Copy [App.tsx](App.tsx) and
 [identity.ts](identity.ts).
 
 ## Run
@@ -34,6 +34,7 @@ serial does not match, the app disconnects.
   only hints.
 - Android asks for Bluetooth permission (location on Android 11 and older). If you
   denied it, reopen the app, or allow it in system settings.
+- If you see an error about Bluetooth security support, update the device firmware.
 - Close other apps that use the device. The app does not reconnect by itself.
 - A debug APK needs Metro. For a USB phone, run
   `adb reverse tcp:8081 tcp:8081`. If install stalls, use

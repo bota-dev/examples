@@ -3,7 +3,7 @@
 A web page that connects to your Bota device over Web Bluetooth, checks its serial
 number, reads its status and disconnects. It uses
 [`@bota.dev/web-app-sdk`](https://docs.bota.dev/api-reference/client-sdks)
-2.0.0-beta.19 (beta). Copy [page.ts](page.ts), [main.ts](main.ts) and the elements in
+2.0.0-beta.27 (beta). Copy [page.ts](page.ts), [main.ts](main.ts) and the elements in
 [index.html](index.html).
 
 ## Run

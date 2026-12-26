@@ -21,7 +21,7 @@ Explicit load/play only. Source/session/navigation/background changes drain and
 dispose media/delete the file. Join late picker/load work before replacement;
 failed cleanup blocks media until restart. Sample mode never calls media plugins.
 
-The secondary device screen only connects and reads status. Dart beta.19 lacks
+The secondary device screen only connects and reads status. Dart beta.21 lacks
 the required fresh pairing/encrypted-upload host surfaces. Add no private GATT,
 catalog/transfer/cleanup/provisioning workaround. iOS requests Bluetooth only;
 Android metadata/permissions stay Android-only. A host/build does not establish

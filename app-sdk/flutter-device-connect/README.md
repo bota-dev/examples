@@ -3,7 +3,7 @@
 A small Flutter app for Android and iOS: scan, pick a device, check its serial number,
 read its status and disconnect. It uses the
 [Bota App SDK](https://docs.bota.dev/api-reference/client-sdks) (`bota_app_sdk`
-2.0.0-beta.19, beta). Copy [lib/main.dart](lib/main.dart).
+2.0.0-beta.21, beta). Copy [lib/main.dart](lib/main.dart).
 
 ## Run
 
@@ -53,4 +53,4 @@ Tap **Enable Bluetooth access**, type the exact serial number printed on the dev
 
 **Tested:** analysis, widget tests with a fake SDK, a license check, an Android APK and
 unsigned iOS builds in CI. Earlier SDK versions were tried on one Android phone with a
-Bota Pin; beta.19 and iOS were not tried on a device.
+Bota Pin; beta.21 and iOS were not tried on a device.

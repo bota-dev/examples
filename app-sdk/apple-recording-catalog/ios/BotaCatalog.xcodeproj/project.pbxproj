@@ -109,7 +109,7 @@
         A90000000000000000000001 = {
             isa = XCRemoteSwiftPackageReference;
             repositoryURL = "https://github.com/bota-dev/app-sdk.git";
-            requirement = {kind = exactVersion; version = "2.0.0-beta.19"; };
+            requirement = {kind = exactVersion; version = "2.0.0-beta.27"; };
         };
         A90000000000000000000002 = {isa = XCSwiftPackageProductDependency; package = A90000000000000000000001; productName = BotaAppSDK; };
     };

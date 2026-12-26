@@ -1,7 +1,7 @@
 # Android recording material adapter
 
 A local Expo module that does the app's HTTP calls and bookkeeping for encrypted
-device upload with the Bota App SDK (2.0.0-beta.20). The SDK does the Bluetooth
+device upload with the Bota App SDK (2.0.0-beta.27). The SDK does the Bluetooth
 transfer, the files and the deletion from the device. Copy `android/`, `index.ts`,
 `package.json` and `expo-module.config.json`; start reading at
 [RecordingSyncHost.kt](android/src/main/java/dev/bota/examples/recordingsync/RecordingSyncHost.kt).

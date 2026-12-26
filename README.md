@@ -183,11 +183,8 @@ an old beta, so install the version that the example names.
 
 | Example | App SDK 2.0.0 |
 | --- | --- |
-| [Device binding](end-to-end/device-binding/README.md) | beta.27 |
-| [Web recording app](end-to-end/web-reference/README.md) | beta.22 |
-| [Flutter recording app](end-to-end/recordings/clients/flutter/README.md) | beta.21 |
-| [React Native recording app](end-to-end/recordings/clients/react-native/README.md) | beta.20 |
-| All other device examples | beta.19 |
+| Flutter: [connect](app-sdk/flutter-device-connect/README.md) and [recording app](end-to-end/recordings/clients/flutter/README.md) | beta.21, the newest on pub.dev |
+| All other device examples | beta.27 |
 
 The [Android](end-to-end/recordings/clients/android-kotlin/README.md) and
 [Apple](end-to-end/recordings/clients/apple-swift/README.md) recording readers use only

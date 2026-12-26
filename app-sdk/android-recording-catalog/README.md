@@ -3,7 +3,7 @@
 A small native Android app that connects to your Bota device and lists the recordings
 that wait on it: ID, start time, duration and size. It does not download, upload or
 delete audio. It uses the [Bota App SDK](https://docs.bota.dev/api-reference/client-sdks)
-(`dev.bota:bota-app-sdk:2.0.0-beta.19`, beta). Copy
+(`dev.bota:bota-app-sdk:2.0.0-beta.27`, beta). Copy
 [MainActivity.kt](app/src/main/java/dev/bota/examples/catalog/MainActivity.kt) and
 [CatalogState.kt](app/src/main/java/dev/bota/examples/catalog/CatalogState.kt).
 
@@ -46,6 +46,7 @@ Two more buttons help you to diagnose a device:
 - `Paired` does not prove who owns the device in your backend.
 - **Legacy** does not mean that the audio is not encrypted.
 - The SDK sends Bluetooth requests to read the list, so the device does receive data.
+- If you see an error about Bluetooth security support, update the device firmware.
 - No automatic reconnect. After a disconnect, scan and connect again.
 
 **Tested:** unit tests for the display and state logic, and an APK build in CI. They use

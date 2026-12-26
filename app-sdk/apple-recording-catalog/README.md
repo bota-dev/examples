@@ -3,7 +3,7 @@
 A small SwiftUI app for iOS and macOS that connects to your Bota device and lists the
 recordings that wait on it: ID, start time, duration and size. It does not download,
 upload or delete audio. It uses the
-[Bota App SDK](https://docs.bota.dev/api-reference/client-sdks) 2.0.0-beta.19 (beta).
+[Bota App SDK](https://docs.bota.dev/api-reference/client-sdks) 2.0.0-beta.27 (beta).
 Copy [CatalogModel.swift](Sources/BotaCatalog/CatalogModel.swift) and
 [App.swift](Sources/BotaCatalog/App.swift).
 
@@ -50,6 +50,7 @@ memory only.
 - The app works only in the foreground. If it says that cleanup failed, close it before
   you connect again.
 - If the system does not report a lost connection, old data can stay on the screen.
+- If you see an error about Bluetooth security support, update the device firmware.
 
 **Tested:** unit tests with a fake device, a macOS build and unsigned iOS builds in CI.
 Not tried with a real device on iOS or macOS.

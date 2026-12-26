@@ -2,7 +2,7 @@
 
 A small SwiftUI app for iOS and macOS: scan, pick a device, check its serial number,
 read battery and storage status, and disconnect. It uses the
-[Bota App SDK](https://docs.bota.dev/api-reference/client-sdks) 2.0.0-beta.19 (beta)
+[Bota App SDK](https://docs.bota.dev/api-reference/client-sdks) 2.0.0-beta.27 (beta)
 from Swift Package Manager. Copy
 [ConnectModel.swift](Sources/BotaConnect/ConnectModel.swift) and
 [App.swift](Sources/BotaConnect/App.swift).
@@ -48,6 +48,7 @@ shows battery, storage and the number of pending recordings.
   reconnect by itself.
 - If it says that disconnect or cleanup failed, close the app before you connect again.
 - When you copy the code, add the Bluetooth usage description to your `Info.plist`.
+- If you see an error about Bluetooth security support, update the device firmware.
 
 **Tested:** unit tests with a fake device, a macOS build and unsigned iOS builds in CI.
 Not tried with a real device on iOS or macOS.
