@@ -11,7 +11,7 @@ SDK. Run an example, then copy what you need.
 | See a complete recording app | [Web app](end-to-end/web-reference/README.md); it has a demo mode that needs no key |
 | Connect my app to a Bota device | [Web](app-sdk/web-device-connect/README.md), [React Native](app-sdk/react-native-device-connect/README.md), [Flutter](app-sdk/flutter-device-connect/README.md), [Android](app-sdk/android-device-connect/README.md), [iOS and macOS](app-sdk/apple-device-connect/README.md) |
 | Pair a device with a user | [Phone app and backend](end-to-end/device-binding/README.md) |
-| Start and stop a recording from a web page | [Recording control](end-to-end/recording-control/README.md) |
+| Start and stop a recording from a web page or an Apple Watch | [Recording control](end-to-end/recording-control/README.md) |
 | Get an event when a transcript is ready | [Node.js](api/webhook-receiver-node/README.md) or [Python](api/webhook-receiver-python/README.md) |
 
 Each folder has its own guide and installs on its own. Exceptions: the
@@ -46,7 +46,7 @@ Using an AI coding tool? Give it this [guide](docs/using-examples-with-ai.md).
 | [Bota Recordings web sample](end-to-end/web-reference/README.md) | Bota Recordings in the browser: import, play, read the transcript and summary, ask questions |
 | [Mobile recording apps](end-to-end/react-native-recording-sync/README.md) | Backend and setup for the mobile recording apps, including encrypted sync from a device on Android |
 | [Bind a device to a user](end-to-end/device-binding/README.md) | Pair a device with a user, and unpair it: phone app and backend |
-| [Start and stop a recording remotely](end-to-end/recording-control/README.md) | Start and stop a recording from a web page, through your backend |
+| [Start and stop a recording remotely](end-to-end/recording-control/README.md) | Start and stop a recording from a web page or an Apple Watch, through your backend |
 
 ### Connect to a device
 
@@ -185,7 +185,7 @@ an old beta, so install the version that the example names.
 
 | Example | App SDK 2.0.0 |
 | --- | --- |
-| [Device binding](end-to-end/device-binding/README.md), [Electron](app-sdk/electron-device-connect/README.md) | beta.27 |
+| [Device binding](end-to-end/device-binding/README.md), [Apple Watch app](end-to-end/recording-control/README.md), [Electron](app-sdk/electron-device-connect/README.md) | beta.27 |
 | [Web recording app](end-to-end/web-reference/README.md) | beta.22 |
 | [Flutter recording app](end-to-end/recordings/clients/flutter/README.md) | beta.21 |
 | [React Native recording app](end-to-end/recordings/clients/react-native/README.md) | beta.20 |

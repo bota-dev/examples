@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createServer as createSecureServer } from 'node:https';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig, RecordingControl, RequestError } from './control.mjs';
@@ -33,9 +34,9 @@ async function readBody(request) {
   catch { throw new RequestError(400, 'invalid_request', 'Send JSON.'); }
 }
 
-export function createApp(control, appToken) {
+export function createApp(control, appToken, tls) {
   const expected = Buffer.from(`Bearer ${appToken}`);
-  return createServer(async (request, response) => {
+  const handle = async (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     const send = (status, value) => {
@@ -63,7 +64,8 @@ export function createApp(control, appToken) {
       console.error('Unexpected error:', error?.name);
       send(500, { error: { code: 'internal_error', message: 'The request failed.' } });
     }
-  });
+  };
+  return tls ? createSecureServer(tls, handle) : createServer(handle);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -74,8 +76,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const database = resolve(process.env.REQUESTS_DB || './data/requests.sqlite');
     mkdirSync(dirname(database), { recursive: true, mode: 0o700 });
     const control = new RecordingControl(config, { database });
-    const server = createApp(control, config.appToken);
-    server.listen(port, '127.0.0.1', () => console.log(`Recording control: http://127.0.0.1:${port}`));
+    const { TLS_CERT_FILE: cert, TLS_KEY_FILE: key } = process.env;
+    const tls = cert && key ? { cert: readFileSync(cert), key: readFileSync(key) } : undefined;
+    const server = createApp(control, config.appToken, tls);
+    server.listen(port, '127.0.0.1', () => console.log(`Recording control: ${tls ? 'https' : 'http'}://127.0.0.1:${port}`));
     const stop = () => server.close(() => { control.close(); process.exit(0); });
     process.once('SIGINT', stop); process.once('SIGTERM', stop);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
