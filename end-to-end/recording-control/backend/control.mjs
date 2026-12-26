@@ -168,6 +168,7 @@ export class RecordingControl {
       command.device_id === row.device_id && command.type === row.type && STATUSES.includes(command.status));
     return { id: command.id, device_id: command.device_id, type: command.type, status: command.status,
       expires_at: command.expires_at ?? null, executed_at: command.executed_at ?? null, created_at: command.created_at ?? null,
-      idempotency_key: row.id };
+      // The Apple Watch package finds a request again by this field.
+      params: { metadata: { watch_request_id: row.id } } };
   }
 }

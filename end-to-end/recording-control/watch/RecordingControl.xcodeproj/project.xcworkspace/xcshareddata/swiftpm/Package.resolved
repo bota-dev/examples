@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "app-sdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bota-dev/app-sdk.git",
+      "state" : {
+        "revision" : "16e69e6d9293e5614efe19de25249250e7430e98",
+        "version" : "2.0.0-beta.27"
+      }
+    }
+  ],
+  "version" : 2
+}
