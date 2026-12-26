@@ -47,4 +47,5 @@ A browser does these things for you. In Electron your app does them, in `main.mj
 
 **Tested:** `npm test` starts the real app and connects it to a device that Chromium
 simulates: connect, status, disconnect, wrong serial number, cancel and lost connection.
-Not tried with a real device, so pairing is not tested.
+CI runs this on Windows, macOS and Linux. Not tried with a real device, so pairing is not
+tested.
