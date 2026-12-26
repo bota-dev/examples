@@ -13,8 +13,8 @@ You need JDK 17, Android SDK 36, an Android 8+ (API 26) phone and a Bota device 
 your own application has already paired. No backend or API key.
 
 ```sh
-./gradlew :app:testDebugUnitTest :app:assembleDebug
-./gradlew :app:installDebug   # on Windows use gradlew.bat
+sh ./gradlew :app:testDebugUnitTest :app:assembleDebug
+sh ./gradlew :app:installDebug   # on Windows use gradlew.bat
 ```
 
 There are no settings. In **Bota Recording Catalog**: tap **Enable Bluetooth access**,
