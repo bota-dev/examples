@@ -2,7 +2,7 @@
 
 A small native Android app: scan, pick a device, check its serial number, read its
 status and disconnect. It uses the [Bota App SDK](https://docs.bota.dev/api-reference/client-sdks)
-(`dev.bota:bota-app-sdk:2.0.0-beta.19`, beta) from Maven Central. Copy
+(`dev.bota:bota-app-sdk:2.0.0-beta.27`, beta) from Maven Central. Copy
 [MainActivity.kt](app/src/main/java/dev/bota/examples/connect/MainActivity.kt).
 
 ## Run
@@ -32,6 +32,7 @@ status object that the SDK returns.
   The name in the scan list is only a hint.
 - Android 12+ asks for Nearby Devices permission. Older versions ask for location, and
   Location may need to be on.
+- If you see an error about Bluetooth security support, update the device firmware.
 - Close other apps that use the device.
 - The app does not reconnect by itself and does not run in the background. After a
   disconnect, scan and pick the device again.
@@ -39,4 +40,4 @@ status object that the SDK returns.
   different signing key, uninstall only this sample.
 
 **Tested:** CI only builds the APK; there are no unit tests. Connect and status were
-tried on one Android phone with a Bota Pin on an earlier SDK version, not on beta.19.
+tried on one Android phone with a Bota Pin on an earlier SDK version, not on beta.27.

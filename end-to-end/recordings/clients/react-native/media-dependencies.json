@@ -49,12 +49,12 @@
     },
     {
       "name": "@bota.dev/react-native-app-sdk",
-      "version": "2.0.0-beta.20",
+      "version": "2.0.0-beta.27",
       "source": "https://registry.npmjs.org/%40bota.dev%2Freact-native-app-sdk",
-      "publishedAt": "2026-10-21T00:28:42.485Z",
+      "publishedAt": "2026-12-25T05:46:41.589Z",
       "license": "MIT",
-      "tarball": "https://registry.npmjs.org/@bota.dev/react-native-app-sdk/-/react-native-app-sdk-2.0.0-beta.20.tgz",
-      "integrity": "sha512-mpyj93d/GV8BTfGC7bganB4mKVx5rLvd5Fm7o0F1N09gGhft7iGTUMb1Dxr6ryL1KBnJNH/gDBNgRSZKI8MHDQ=="
+      "tarball": "https://registry.npmjs.org/@bota.dev/react-native-app-sdk/-/react-native-app-sdk-2.0.0-beta.27.tgz",
+      "integrity": "sha512-KjRvVFFRuYyVZFirAljmcjgO4wTAsGUKao1mXpLcH0fAbTpywiCK9avSBpfPwyez/Caqj4Rkbe5/5cyvDeVYGw=="
     },
     {
       "name": "@expo/image-utils",
@@ -76,12 +76,12 @@
     }
   ],
   "nativeSdk": {
-    "coordinate": "dev.bota:bota-app-sdk:2.0.0-beta.20",
-    "pomUrl": "https://repo.maven.apache.org/maven2/dev/bota/bota-app-sdk/2.0.0-beta.20/bota-app-sdk-2.0.0-beta.20.pom",
-    "publishedAt": "2026-10-21T00:21:52Z",
+    "coordinate": "dev.bota:bota-app-sdk:2.0.0-beta.27",
+    "pomUrl": "https://repo.maven.apache.org/maven2/dev/bota/bota-app-sdk/2.0.0-beta.27/bota-app-sdk-2.0.0-beta.27.pom",
+    "publishedAt": "2026-12-25T05:35:26Z",
     "license": "MIT",
-    "pomSha256": "31139ec11af44dd88cb32424861511c9b99c841eaa974f04d913bfe6167ed21e",
-    "aarSha256": "ef577775d5d3ae353b7deee424e2f435dc6b51fcda6afdd0021bb84af34537a8",
+    "pomSha256": "86cc83932eb650f20214562c3511ec0c47cf053208cb5942c4ccd0115c13f7c8",
+    "aarSha256": "38807ae1f00e52356a6ee927bccfa670e6fbfb805e0d48ed191bcf72fb6ebc79",
     "minSdkVersion": 26,
     "note": "Official Maven Central SHA-256 files match the downloaded public POM/AAR. Matching public npm compatibility facade retains RN0.86.3/Android26/JVM17; native and device qualification remain separate."
   }

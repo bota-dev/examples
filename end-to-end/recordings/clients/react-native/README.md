@@ -3,7 +3,7 @@
 A recording app with a library, audio import and playback, **Transcript**, **Summary**
 and [**Ask**](https://docs.bota.dev/api-reference/ask/create-session) tabs. On Android it
 can also sync encrypted recordings from a Bota device with the
-[Bota App SDK](https://docs.bota.dev/api-reference/client-sdks) (2.0.0-beta.20). It
+[Bota App SDK](https://docs.bota.dev/api-reference/client-sdks) (2.0.0-beta.27). It
 talks to your own backend. Copy [library-api.ts](library-api.ts) and
 [recordings-controller.ts](recordings-controller.ts); for the whole app, copy this
 folder.

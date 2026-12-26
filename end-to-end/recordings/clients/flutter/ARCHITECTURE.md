@@ -10,7 +10,7 @@ Flutter Material UI → account/recording state → RecordingsApi
                                                 └─ BackendApi (app Bearer HTTP)
                                                       → ../../backend
                                                       → public Bota /v1 API
-Live-only device screen → public beta.19 Flutter SDK → Bluetooth
+Live-only device screen → public beta.21 Flutter SDK → Bluetooth
 Live media → file_selector / just_audio → private transient app cache
 ```
 
@@ -72,7 +72,7 @@ remain usable. A destruction failure keeps its visible failed gate. Injected
 builders/admission instances are app test seams, not production SDK factories.
 SDK transport errors/native
 omissions remain SDK concerns.
-It offers no recording catalog/upload/cleanup because published Dart beta.19
+It offers no recording catalog/upload/cleanup because published Dart beta.21
 lacks the required public gates and encrypted-v2 host callback contract.
 
 The generated Android host has a distinct application ID, minimum API 26,

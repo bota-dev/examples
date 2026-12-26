@@ -127,7 +127,7 @@ over another overlapping implementation. No universal UI framework, wrapper SDK
 or private runtime dependency is introduced to share concrete backend logic.
 
 Use normal platform UI and published public SDK surfaces for optional device
-paths. The [Web SDK contract](https://github.com/bota-dev/app-sdk/tree/v2.0.0-beta.20/frameworks/web)
+paths. The [Web SDK contract](https://github.com/bota-dev/app-sdk/tree/v2.0.0-beta.27/frameworks/web)
 targets foreground desktop Chromium, a secure context and compatible device
 Identity service; cloud API use and browser Bluetooth have different boundaries.
 This app's Web SDK is pinned independently; the existing standalone starter
