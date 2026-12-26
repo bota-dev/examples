@@ -185,11 +185,7 @@ an old beta, so install the version that the example names.
 
 | Example | App SDK 2.0.0 |
 | --- | --- |
-<<<<<<< HEAD
 | [Device binding](end-to-end/device-binding/README.md), [Apple Watch app](end-to-end/recording-control/README.md), [Electron](app-sdk/electron-device-connect/README.md) | beta.27 |
-=======
-| [Device binding](end-to-end/device-binding/README.md) and the [Apple Watch app](end-to-end/recording-control/README.md) | beta.27 |
->>>>>>> origin/main
 | [Web recording app](end-to-end/web-reference/README.md) | beta.22 |
 | [Flutter recording app](end-to-end/recordings/clients/flutter/README.md) | beta.21 |
 | [React Native recording app](end-to-end/recordings/clients/react-native/README.md) | beta.20 |
