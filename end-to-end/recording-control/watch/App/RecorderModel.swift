@@ -18,7 +18,7 @@ final class RecorderModel {
   private let pause: @Sendable () async throws -> Void
 
   init(
-    client: WatchCloudClient, store: UserDefaults = .standard,
+    client: WatchCloudClient, store: UserDefaults,
     pause: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .seconds(2)) }
   ) {
     self.client = client

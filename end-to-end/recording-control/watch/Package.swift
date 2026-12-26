@@ -12,7 +12,7 @@ let package = Package(
     .target(
       name: "RecordingControl",
       dependencies: [.product(name: "BotaWatchControl", package: "app-sdk")],
-      path: "App", exclude: ["RecordingControlApp.swift"]),
+      path: "App", exclude: ["RecorderView.swift", "RecordingControlApp.swift"]),
     .testTarget(name: "RecordingControlTests", dependencies: ["RecordingControl"], path: "Tests"),
   ]
 )
