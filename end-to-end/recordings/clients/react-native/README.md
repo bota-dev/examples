@@ -247,14 +247,14 @@ remain SDK/native responsibilities; do not move them into JavaScript state.
 
 ## Verification
 
-The Expo 57 build-properties plugin is pinned to public `57.0.22`; the qualified
+The Expo 57 build-properties plugin is pinned to public `57.0.24`; the qualified
 React 19.2.3 / React Native 0.86.3 runtime remains in place. Retain the configured
 Android minimum API 26 and local-backend cleartext setting when regenerating the
 native projects. The separate React/React Native migration requires its own
 aligned runtime and native qualification.
 
-The compatible dependency refresh selects Expo 57.0.31, asset 57.0.20 and
-constants 57.0.22 while retaining React 19.2.3. The beta.20 npm/Maven SDK update
+The compatible dependency refresh selects Expo 57.0.34, asset 57.0.22 and
+constants 57.0.25 while retaining React 19.2.3. The beta.20 npm/Maven SDK update
 retains this cohort and its exact asset/constant receipt identities. The platform
 regression checks
 the declared and actually installed React/React Native versions against the
