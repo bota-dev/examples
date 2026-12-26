@@ -102,7 +102,7 @@ before(async () => {
     if (!target) await new Promise((resolve) => setTimeout(resolve, 100));
   }
   page = await connect(target.webSocketDebuggerUrl);
-  await until(`!document.getElementById('connect').disabled`);
+  await until(`document.getElementById('connect')?.disabled === false`);
 }, { timeout: 60_000 });
 
 after(async () => {
