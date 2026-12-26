@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest]
+        os: [ubuntu-24.04, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -33,5 +33,5 @@ jobs:
       - run: npm run check
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm test
-      - if: runner.os == 'Windows'
+      - if: runner.os != 'Linux'
         run: npm test
