@@ -18,8 +18,9 @@ Each folder has its own guide and installs on its own. Exceptions: the
 [recording apps](end-to-end/recordings/README.md) share one backend, so keep the whole
 repository when you run them.
 
-**Desktop:** the SwiftUI example runs on macOS. On Windows, use the web example in Chrome
-or Edge. There is no separate Bota SDK for Windows or Electron.
+**Desktop:** use the [Electron example](app-sdk/electron-device-connect/README.md) on
+Windows, macOS and Linux, or the [SwiftUI example](app-sdk/apple-device-connect/README.md)
+on macOS. There is no separate Bota SDK for Windows or Electron.
 
 ## Before you copy
 
@@ -52,6 +53,7 @@ Using an AI coding tool? Give it this [guide](docs/using-examples-with-ai.md).
 | Example | What it does |
 | --- | --- |
 | [Web connect](app-sdk/web-device-connect/README.md) | Find a device from Chrome or Edge, check its serial number and read its status |
+| [Electron connect](app-sdk/electron-device-connect/README.md) | The same in a desktop app for Windows, macOS and Linux |
 | [React Native connect](app-sdk/react-native-device-connect/README.md) | The same in React Native for Android and iOS |
 | [Flutter connect](app-sdk/flutter-device-connect/README.md) | The same in Flutter for Android and iOS |
 | [Android connect](app-sdk/android-device-connect/README.md) | The same in Kotlin for Android |
@@ -183,7 +185,7 @@ an old beta, so install the version that the example names.
 
 | Example | App SDK 2.0.0 |
 | --- | --- |
-| [Device binding](end-to-end/device-binding/README.md) and the [Apple Watch app](end-to-end/recording-control/README.md) | beta.27 |
+| [Device binding](end-to-end/device-binding/README.md), [Apple Watch app](end-to-end/recording-control/README.md), [Electron](app-sdk/electron-device-connect/README.md) | beta.27 |
 | [Web recording app](end-to-end/web-reference/README.md) | beta.22 |
 | [Flutter recording app](end-to-end/recordings/clients/flutter/README.md) | beta.21 |
 | [React Native recording app](end-to-end/recordings/clients/react-native/README.md) | beta.20 |

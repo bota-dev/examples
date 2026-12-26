@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'">
+  <title>Bota device</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="page.js"></script>
+</head>
+<body>
+  <h1>Connect to a Bota device</h1>
+  <form id="search">
+    <label for="serial">Serial number, as printed on the device</label>
+    <input id="serial" autocomplete="off" required pattern="[A-Za-z0-9]{1,64}">
+    <button id="connect" disabled>Search</button>
+  </form>
+  <section id="list" hidden>
+    <h2>Choose your device</h2>
+    <ul id="devices"></ul>
+    <button id="cancel" type="button">Cancel</button>
+  </section>
+  <section id="connected" hidden>
+    <button id="read" type="button">Read status</button>
+    <button id="disconnect" type="button">Disconnect</button>
+    <dl id="status"></dl>
+  </section>
+  <p id="message" role="status">Loading…</p>
+</body>
+</html>
