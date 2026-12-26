@@ -259,6 +259,7 @@ provides API/SDK installation guidance.
 | [Bota Recordings web sample](end-to-end/web-reference/README.md) | React + Node recording app with import/playback, Transcript/Summary/Ask and optional desktop Chromium device connection/status | No; device feature requires hardware |
 | [Integrated Recordings sample](end-to-end/recordings/README.md) | Shared backend, RN/Flutter apps and small Kotlin Android/Swift iOS/macOS cloud readers | No |
 | [Bind a device to a user](end-to-end/device-binding/README.md) | Phone app and backend that find a device, pair it with an encrypted credential and unpair it | Yes |
+| [Start and stop a recording remotely](end-to-end/recording-control/README.md) | Web page and backend that send a recording command and show whether the device did it | Yes |
 
 </details>
 

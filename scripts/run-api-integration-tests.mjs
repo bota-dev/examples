@@ -20,6 +20,7 @@ for (const directory of [
   'end-to-end/web-reference/tests/server',
   'end-to-end/react-native-recording-sync/backend',
   'end-to-end/device-binding/backend',
+  'end-to-end/recording-control/backend',
 ]) {
   for (const name of await readdir(resolve(root, directory))) {
     if (name.endsWith('.test.mjs')) tests.push(resolve(root, directory, name));
