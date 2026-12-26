@@ -24,6 +24,7 @@ phone app or web page ── your sign-in ──► your backend ── API key 
 | `api/` | One API task per folder, in Node.js or Python. Each installs on its own. |
 | `app-sdk/` | One device task per folder for web, React Native, Flutter, Android and Apple. No backend needed. |
 | `end-to-end/device-binding/` | Phone app and backend that pair a device with a user. |
+| `end-to-end/recording-control/` | Backend and web page that start and stop a recording. |
 | `end-to-end/recordings/` | Shared backend features and the mobile recording apps. |
 | `end-to-end/web-reference/` | Web recording app and its server. |
 | `end-to-end/react-native-recording-sync/` | Mobile backend for the recording apps. |
