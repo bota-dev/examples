@@ -5,9 +5,8 @@ Follow the repository [AGENTS.md](../../../../AGENTS.md), then this
 inside Bota Recordings; use the [combined backend setup](../../README.md).
 No cross-example runtime imports or private Bota helpers.
 
-- SDK: retain exact public beta.19 and the frozen pub lock. Verify actual pub.dev
+- SDK: retain exact public beta.21 and the frozen pub lock. Verify actual pub.dev
   identity before future upgrades; native tags alone do not prove publication.
-  See the [adoption review](../../../../docs/design-reviews/2026-10-14-native-sdk-beta18-adoption.md).
 
 Sample mode is pure local fixtures; it must not initialize SDKs, request permissions or make
 HTTP/provider calls. Live mode uses a memory-only customer-backend token, never a

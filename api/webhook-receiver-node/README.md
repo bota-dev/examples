@@ -1,35 +1,37 @@
-# Receive Bota webhooks
+# Receive Bota webhooks (Node.js)
 
-A small HTTP receiver that verifies the **raw bytes** of a Bota webhook, then commits the event to a SQLite inbox before returning HTTP 200. No Bota API key is needed. Uses Node 22.23.2+ built-ins; `node:sqlite` prints an experimental warning on Node 22.
+A small HTTP server that checks the webhook signature and saves each event in SQLite before it answers 200. See [webhooks](https://docs.bota.dev/webhooks/overview) and [signature verification](https://docs.bota.dev/webhooks/overview#signature-verification). Copy [`server.mjs`](server.mjs).
 
 ## Run
 
-From this directory:
+You need Node.js 22.23.2 or newer and the signing secret of your webhook endpoint. You create the endpoint in the Bota dashboard. No API key is needed.
 
 ```sh
+cd api/webhook-receiver-node
 npm ci
-cp .env.example .env
-# Set WEBHOOK_SECRET to the signing secret for your endpoint.
+cp .env.example .env   # PowerShell: Copy-Item .env.example .env
+# set WEBHOOK_SECRET in .env
 npm start
 ```
 
-The receiver listens on `127.0.0.1:4001`, accepting `POST /webhooks/bota`. Configure a reachable HTTPS endpoint in the Bota platform dashboard when testing real delivery. Endpoint registration is dashboard-only; there is no public `/v1/webhooks` registration API. A local address cannot receive platform delivery. Run behind your HTTPS reverse proxy and explicitly configure `HOST` for deployment.
+| Setting | Meaning |
+| --- | --- |
+| `WEBHOOK_SECRET` | The endpoint signing secret (not your API key). |
+| `HOST` | Optional. Default `127.0.0.1`. |
+| `PORT` | Optional. Default `4001`. |
+| `INBOX_PATH` | Optional. SQLite file, default `./inbox.sqlite`. |
 
-`WEBHOOK_SECRET` is the endpoint signing secret, not your project API key. Keep `.env`, the SQLite database, and its WAL files private. Use a persistent disk for `INBOX_PATH`; losing this database loses the inbox and deduplication history. Event payloads can contain sensitive data. Establish access controls, backups, retention, and a single-process ownership policy before production use.
+Bota cannot reach a local address. For real events, put the server behind an HTTPS reverse proxy and register that URL.
 
-## Contract and behavior
+## Result
 
-The [public webhook contract](https://docs.bota.dev/webhooks/overview) signs `<timestamp>.<raw body>` with HMAC-SHA256. This example validates `X-Bota-Signature: v1=…` and `X-Bota-Timestamp`, rejects timestamps outside a five-minute window, and compares digests in constant time. Keep the server clock synchronized. Do not parse and reserialize JSON before verification.
+It listens on `POST /webhooks/bota` and stores each event once. It answers 200 (saved, or an identical retry), 400 (bad event), 401 (bad signature or a timestamp more than 5 minutes off), 409 (same ID, different content), 413 (over 1 MiB) or 503 (could not save).
 
-Only a valid signed event is stored. The signed body ID is the deduplication key; an optional `X-Bota-Event-Id` header must match it. An identical retry returns 200 without adding a row, including after restart. A reused ID with different bytes returns 409. Invalid signatures return 401, malformed events 400, oversized bodies 413, and storage failures 503. Requests are bounded to 1 MiB and 15 seconds.
+## Good to know
 
-This example **receives** events; it does not execute business effects. A worker should read the inbox, fetch authoritative resource state through your server-side Bota client, and commit its work idempotently. Deliveries may be duplicated, out of order, delayed, or missing. Durable receipt is not exactly-once processing; periodic API reconciliation is still needed. Do not delete inbox rows until your own retention/replay policy allows it.
+- Verify the raw request bytes. Do not parse and rebuild the JSON first. Keep the server clock correct.
+- The example only saves events. Add your own worker. Events can be repeated, late, out of order or missing, so make your actions safe to repeat and check the API from time to time.
+- The database holds payloads that can contain private data. Protect it, and keep it on a persistent disk. If you lose it, you lose the events and the duplicate check.
+- Before production, add access control, backups and a retention rule.
 
-## Verify
-
-```sh
-npm run check
-npm test
-```
-
-2026-09-29: local Node 22.23.2 tests pass for raw-body authentication, stale/future timestamps, invalid signatures, malformed events, body limit, concurrent duplicates, restart deduplication, and conflicting IDs. These use synthetic signed requests against a real local HTTP server and SQLite database. Delivery from Bota to a public HTTPS deployment has **not** been run. See the repository [implementation review](../../docs/independent-examples-review.md) for CI evidence.
+**Tested:** local tests with `npm test`, using signed test requests. Delivery from Bota has not been tried.

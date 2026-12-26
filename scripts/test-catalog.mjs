@@ -30,7 +30,7 @@ function fixture(run) {
   });
   try {
     for (const category of ['api', 'app-sdk', 'end-to-end']) mkdirSync(join(root, category), { recursive: true });
-    for (const name of ['DESIGN.md', 'CONTRIBUTING.md', 'AGENTS.md', 'CLAUDE.md', 'ARCHITECTURE.md', 'docs/using-examples-with-ai.md']) write(name, '# Documentation\n');
+    for (const name of ['CONTRIBUTING.md', 'AGENTS.md', 'CLAUDE.md', 'ARCHITECTURE.md', 'docs/using-examples-with-ai.md']) write(name, '# Documentation\n');
     write('.github/workflows/sample.yml', 'name: Sample\n');
     const first = add('sample-node'); index([first]); write('README.md', catalog([first]));
     mkdirSync(join(root, 'scripts')); copyFileSync(checker, join(root, 'scripts/check-catalog.mjs'));
