@@ -1,0 +1,21 @@
+{
+  "name": "@bota-examples/electron-device-connect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.mjs && node --check preload.cjs && node --check page/page.js && node --check tests/app.test.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.23.2"
+  },
+  "dependencies": {
+    "@bota.dev/web-app-sdk": "2.0.0-beta.27"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

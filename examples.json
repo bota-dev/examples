@@ -88,6 +88,20 @@
       "workflow": ".github/workflows/web-device-connect.yml"
     },
     {
+      "id": "electron-device-connect",
+      "path": "app-sdk/electron-device-connect",
+      "title": "Electron connect",
+      "purpose": "The same in a desktop app for Windows, macOS and Linux",
+      "category": "app-sdk",
+      "language": "JavaScript",
+      "physical_device_required": true,
+      "readme": "app-sdk/electron-device-connect/README.md",
+      "setup_reference": "app-sdk/electron-device-connect/README.md",
+      "verification_reference": "app-sdk/electron-device-connect/README.md",
+      "platform": "Electron (Windows, macOS, Linux)",
+      "workflow": ".github/workflows/electron-device-connect.yml"
+    },
+    {
       "id": "react-native-device-connect",
       "path": "app-sdk/react-native-device-connect",
       "title": "React Native connect",
