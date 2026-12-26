@@ -2,8 +2,7 @@
 
 **Current package:** the legacy workspace now pins public beta.19 while retaining
 the native `BotaClient` compatibility path and its existing local-only backend.
-See [current adoption](design-reviews/2026-10-20-sdk19-catalog-ios.md)
-for current checks. Generated-JS `/runtime` adoption is separate. The beta.6
+Generated-JS `/runtime` adoption is separate. The beta.6
 migration and exact-source evidence below are historical.
 The current native app/runtime is 0.5.0; the retained `appVersion` policy keeps
 this native upgrade separate from older binaries. A native rebuild is required.

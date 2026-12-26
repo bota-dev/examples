@@ -23,7 +23,6 @@ vertical use cases and app types later. The integrated recording sample and
 focused guides belong to the general layer; current `api/`, `app-sdk/` and
 `end-to-end/` paths are formats, not extra layers. Guides/snippets link maintained
 feature modules, with a few standalone quickstarts for distinct runtimes/languages.
-See the [approved decision](../../docs/design-decisions/2026-10-12-integrated-recordings.md).
 
 Keep the existing directory and native sync implementation so published links
 and recovery journals retain their meaning. Each client installs separately.
@@ -53,7 +52,6 @@ policy permits missing `project_id` but preserves supplied-project/source/owner
 checks and its existing DTO projection. Complete RN/Flutter install roots and
 required helper/guard graphs now live under `recordings/clients/`.
 
-Combined-host qualification and client relocation follow the [root roadmap](../../ROADMAP.md).
 Fresh processing/Ask claims refuse matching peer intent, even known/complete,
 without Web resource-ID adoption. Existing own GET recovery and native/library
 exact-known-ID paths remain. Stop old listeners; default configured startup

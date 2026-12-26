@@ -30,7 +30,7 @@ function fixture(run) {
   });
   try {
     for (const category of ['api', 'app-sdk', 'end-to-end']) mkdirSync(join(root, category), { recursive: true });
-    for (const name of ['DESIGN.md', 'CONTRIBUTING.md', 'AGENTS.md', 'CLAUDE.md', 'ARCHITECTURE.md', 'docs/using-examples-with-ai.md']) write(name, '# Documentation\n');
+    for (const name of ['CONTRIBUTING.md', 'AGENTS.md', 'CLAUDE.md', 'ARCHITECTURE.md', 'docs/using-examples-with-ai.md']) write(name, '# Documentation\n');
     write('.github/workflows/sample.yml', 'name: Sample\n');
     const first = add('sample-node'); index([first]); write('README.md', catalog([first]));
     mkdirSync(join(root, 'scripts')); copyFileSync(checker, join(root, 'scripts/check-catalog.mjs'));
@@ -54,7 +54,7 @@ test('valid discovery is portable and checks encoded local links while ignoring 
   write('docs/fixture notes.md', '# Notes\n');
   write('README.md', catalog([first]) + '\n[Notes](docs/fixture%20notes.md)\n[Remote](https://example.test/docs)\n\n```md\n[Placeholder](does-not-exist.md)\n```\n');
   const result = check();
-  assert.equal(result.status, 0, result.stderr); assert.match(result.stdout, /Catalog validated: 1 examples, 8 documents/);
+  assert.equal(result.status, 0, result.stderr); assert.match(result.stdout, /Catalog validated: 1 examples, 7 documents/);
 }));
 
 test('duplicate IDs cannot make two catalog rows appear as distinct examples', () => fixture(({ first, index, write, catalog, check }) => {

@@ -31,7 +31,7 @@ Open `http://127.0.0.1:8789`, enter your `APP_ACCESS_TOKEN` and choose a device.
 | --- | --- | --- | --- |
 | 1 | Show the device and its last report | Check that the user owns the device | [Get device](https://docs.bota.dev/api-reference/devices/get) |
 | 2 | Send start or stop with a new key | Save the request, then send it once | [Create command](https://docs.bota.dev/api-reference/devices/create-command) |
-| 3 | Ask for the result every 2 seconds | Read that one command | [Get command](https://docs.bota.dev/api-reference/devices/get-command) |
+| 3 | Ask for the result every 2 seconds | Read that one command | [Command status](https://docs.bota.dev/api-reference/devices/create-command) |
 
 | Command status | What it means |
 | --- | --- |

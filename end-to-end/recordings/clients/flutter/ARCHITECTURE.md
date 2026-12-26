@@ -83,12 +83,6 @@ Bluetooth permission handler. iOS never queries Android device metadata. No
 desktop/web host is supplied. Tests/builds verify source/runtime composition;
 native linking, live providers and physical device behavior stay separate evidence.
 
-The [adoption review](../../../../docs/design-reviews/2026-10-14-native-sdk-beta18-adoption.md)
-records the public Flutter beta.18 archive, regenerated lock and consuming
-checks at that dated checkpoint. Application/controller source was unchanged then. Historical `a7b34175` and
-`6dd54747` snapshots used Flutter beta.17; those results do not qualify beta.18
-or add a host/device capability.
-
 ## Implementation review
 
 | Requirement | Evidence | Status |

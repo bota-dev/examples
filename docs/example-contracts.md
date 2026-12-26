@@ -1,9 +1,8 @@
 # Integration rules for example changes
 
-These are current contributor requirements. Read the selected example's README
-and public contract for its exact supported behavior. The [architecture](../ARCHITECTURE.md)
-owns system boundaries; this document retains the operation-specific safeguards
-that must survive curation and backend consolidation.
+Read these rules before you change uploads, processing, exports, webhooks or device
+code. The example's README has its exact behavior, and [ARCHITECTURE.md](../ARCHITECTURE.md)
+explains how the parts fit together.
 
 ## Public integration and application scope
 
@@ -100,7 +99,7 @@ that must survive curation and backend consolidation.
 ## Device and asynchronous application lifecycle
 
 - Select devices through configured identity and public SDK read-back. Advertising
-  names are insufficient. Already-provisioned Android beta.18 flows require a fresh,
+  names are insufficient. Android flows with an already paired device require a fresh,
   connection-fenced public pairing-state read: snapshot `isProvisioned` defaults
   to false and cannot establish that gate. False/error means pairing unconfirmed.
 - Public pairing state does not replace server ownership, binding generation or
@@ -127,17 +126,3 @@ that must survive curation and backend consolidation.
 - Unbind/deprovision is non-destructive and is not factory reset. Authorized device
   writes require the relevant runbook and exact action/generation gates first.
   No destructive automatic cleanup of unrelated recordings/devices.
-
-## Dependency and evidence boundaries
-
-Mandatory dependency guards and consumer tests are specified in
-[AGENTS.md](../AGENTS.md#preserve-dependency-guards) and their linked remediation
-documents. Preserve distinct Android app IDs, platform minimums and native
-toolchain gates recorded in each manifest/README/workflow. Root migration/native
-build evidence cannot qualify another sample or a new SDK pin.
-
-Source review, syntax, mocks, build, live API and physical acceptance are separate.
-Record exact versions, source and hardware in the
-[implementation review](independent-examples-review.md); no older phone test
-qualifies a newly changed application. Public contributors may use the linked
-public contracts without access to internal Bota repositories.
