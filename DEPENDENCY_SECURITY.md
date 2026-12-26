@@ -6,22 +6,14 @@ and export limitations below describe their dated checks. The decoder/Xcode
 overrides and guarded adapter remain required; the existing security tests
 must pass against the new consumer graph before release.
 
-The [October 20 iOS/mobile review](docs/design-reviews/2026-10-20-ios-mobile-recording-flows.md)
-adds public Expo 57 media packages and Flutter file selector/audio/cache packages.
+The recording apps use public Expo 57 media packages and Flutter file selector/audio/cache packages.
 Exact registry versions, publication dates, archive integrity and licenses are
 recorded in the [RN provenance](end-to-end/recordings/clients/react-native/media-dependencies.json)
 and [Flutter provenance](end-to-end/recordings/clients/flutter/dependency-provenance.json).
 Frozen installs retain the existing signing, Metro, source-map and license gates.
-Eight existing SDK install roots retain public beta.19. The Flutter recording
-app now pins beta.20, published October 21 and older than seven days at the
-October 28 update review. The React Native recording app selects the same
-reviewed beta.20 npm/Maven pair while retaining its qualified Expo 57 patch
-cohort. The
-[remaining SDK adoption review](docs/design-reviews/2026-10-20-sdk19-catalog-ios.md)
-records unchanged non-SDK locks and independent consumer checks. This latest-SDK
-request permits the beta.19 release younger than the usual seven-day age floor;
-it does not waive that floor for unrelated dependencies. Native builds and
-actual decoder behavior remain separate evidence.
+The [App SDK versions](README.md#app-sdk-versions) table lists the version in each
+example. Bota's own packages may be younger than the usual seven-day age floor;
+other dependencies may not.
 
 ## css-select and zod overrides
 
@@ -78,12 +70,7 @@ configured-path mitigation; the upstream artifact is unchanged and the scanner
 identity remains open. No suppression or license exception is used. Adopt a
 patched, Android-compatible public release after its actual runtime checks pass.
 
-The [platform review](docs/design-reviews/2026-10-20-native-cloud-web-device.md)
-records JVM/native evidence, the resolved-module and bundled-license gate, and
-remaining qualification. Swift has zero third-party dependencies. The optional
-Web recording-app device feature pins public beta.20 under the owner's latest-SDK
-request; it does not waive the age floor
-for unrelated dependencies.
+The Swift reader has no third-party dependencies.
 
 ## Scope and choice (2026-09-26)
 

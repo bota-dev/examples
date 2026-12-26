@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recording control</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Recording control</h1>
+    <form id="sign-in">
+      <label for="token">Access token</label>
+      <input id="token" type="password" autocomplete="off" required>
+      <button>Show my devices</button>
+    </form>
+    <section id="panel" hidden>
+      <label for="device">Device</label>
+      <select id="device"></select>
+      <p id="state" class="state">Loading…</p>
+      <p id="seen" class="note"></p>
+      <div class="actions">
+        <button id="start" disabled>Start recording</button>
+        <button id="stop" class="secondary" disabled>Stop recording</button>
+      </div>
+    </section>
+    <p id="message" role="status"></p>
+  </main>
+</body>
+</html>
