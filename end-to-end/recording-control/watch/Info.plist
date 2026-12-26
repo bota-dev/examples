@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>AccessToken</key>
+  <string>$(APP_ACCESS_TOKEN)</string>
+  <key>BackendHost</key>
+  <string>$(BACKEND_HOST)</string>
+</dict>
+</plist>

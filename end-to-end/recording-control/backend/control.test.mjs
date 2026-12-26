@@ -96,6 +96,16 @@ test('a command is sent once and followed until the device confirms', async (t) 
   assert.equal((await call('POST', '/api/devices/dev_1/commands', { ...start, type: 'stop_recording' })).body.error.code, 'key_reused');
 });
 
+test('the Apple Watch package can send a request and find it again', async (t) => {
+  const { call, posts } = await setup(t);
+  const id = KEY.toUpperCase();
+  const body = { type: 'stop_recording', idempotency_key: id, ttl_seconds: 59, params: { metadata: { watch_request_id: id } } };
+  assert.equal((await call('POST', '/api/devices/dev_1/commands', body)).status, 200);
+  assert.ok(!('params' in posts()[0].input));
+  const [found] = (await call('GET', '/api/devices/dev_1/commands?limit=100')).body.data;
+  assert.equal(found.params.metadata.watch_request_id, id);
+});
+
 test('commands from outside this backend stay hidden', async (t) => {
   const { bota, call } = await setup(t);
   bota.commands.push({ id: 'cmd_old', device_id: 'dev_1', type: 'start_recording', status: 'executed' });
