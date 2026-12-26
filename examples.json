@@ -1032,14 +1032,14 @@
       "id": "recording-control",
       "path": "end-to-end/recording-control",
       "title": "Start and stop a recording remotely",
-      "purpose": "Web page and backend that start or stop a recording through device commands and show whether the device did it",
+      "purpose": "Web page, Apple Watch app and backend that start or stop a recording through device commands and show whether the device did it",
       "category": "end-to-end",
-      "language": "JavaScript",
+      "language": "JavaScript / Swift",
       "physical_device_required": true,
       "readme": "end-to-end/recording-control/README.md",
       "setup_reference": "end-to-end/recording-control/README.md",
       "verification_reference": "end-to-end/recording-control/README.md",
-      "platform": "Node.js backend / any browser",
+      "platform": "Node.js backend / any browser / watchOS",
       "workflow": ".github/workflows/recording-control.yml"
     }
   ]

@@ -18,7 +18,8 @@ Flutter and React Native have complete install roots under
 Web retains its existing path and adds optional device connection/status with
 public SDK beta.22. The React Native recording app pins beta.20 and the Flutter
 recording app beta.21; the seven device starters and the legacy app pin beta.19.
-The [device binding app](end-to-end/device-binding/README.md) pins beta.27.
+The [device binding app](end-to-end/device-binding/README.md) and the
+[Apple Watch app](end-to-end/recording-control/README.md) pin beta.27.
 Native identities, backend launch bases and journal
 locations are unchanged.
 
@@ -141,13 +142,14 @@ Different public SDK capabilities do not imply identical UI or full device parit
 | Swift / Apple | [ConnectModel.swift](app-sdk/apple-device-connect/Sources/BotaConnect/ConnectModel.swift); [cloud reader](end-to-end/recordings/clients/apple-swift/README.md) | iOS/macOS connection/status, separate device metadata catalog and GET-only cloud library |
 | React Native | [App.tsx](app-sdk/react-native-device-connect/App.tsx); [recording app](end-to-end/recordings/clients/react-native/README.md); [device binding](end-to-end/device-binding/README.md) | Android/iOS connection, pairing and cloud app hosts; encrypted-v2 sync remains Android-only with documented backend/firmware gates |
 | Flutter | [main.dart](app-sdk/flutter-device-connect/lib/main.dart); [setup](app-sdk/flutter-device-connect/README.md) | Android/iOS hosts; the selected Dart facade does not supply this sample's RN encrypted-v2 host workflow |
+| Apple Watch | [RecorderModel.swift](end-to-end/recording-control/watch/App/RecorderModel.swift); [setup](end-to-end/recording-control/README.md) | watchOS 11+; start and stop a recording through your backend. No Bluetooth and no audio on the watch |
 | Web / desktop Chromium | [device-session.ts](end-to-end/web-reference/web/features/devices/device-session.ts); [standalone setup](app-sdk/web-device-connect/README.md) | Optional connection/status in the recording app; supported Web Bluetooth, secure context and firmware identity service required |
 | Windows | API web client; Chromium device connection where supported | Native Windows/Electron App SDK support is planned upstream; no public native host here |
 
 The seven device starters and the legacy app pin public **2.0.0-beta.19**, the
 React Native recording app **2.0.0-beta.20**, the Flutter recording app
-**2.0.0-beta.21**, the optional Web integration **2.0.0-beta.22** and the
-device binding app **2.0.0-beta.27**. The
+**2.0.0-beta.21**, the optional Web integration **2.0.0-beta.22**, and the
+device binding and Apple Watch apps **2.0.0-beta.27**. The
 Kotlin/Swift cloud readers use HTTP and have no Bota SDK dependency. Each client installs
 independently; manifests/locks declare its exact public version.
 npm's `latest` tag remains beta.0. Native RN workflows use the compatibility
@@ -259,7 +261,7 @@ provides API/SDK installation guidance.
 | [Bota Recordings web sample](end-to-end/web-reference/README.md) | React + Node recording app with import/playback, Transcript/Summary/Ask and optional desktop Chromium device connection/status | No; device feature requires hardware |
 | [Integrated Recordings sample](end-to-end/recordings/README.md) | Shared backend, RN/Flutter apps and small Kotlin Android/Swift iOS/macOS cloud readers | No |
 | [Bind a device to a user](end-to-end/device-binding/README.md) | Phone app and backend that find a device, pair it with an encrypted credential and unpair it | Yes |
-| [Start and stop a recording remotely](end-to-end/recording-control/README.md) | Web page and backend that send a recording command and show whether the device did it | Yes |
+| [Start and stop a recording remotely](end-to-end/recording-control/README.md) | Web page, Apple Watch app and backend that send a recording command and show whether the device did it | Yes |
 
 </details>
 

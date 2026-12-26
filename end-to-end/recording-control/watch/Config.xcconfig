@@ -1,0 +1,7 @@
+// Without these values the app runs with sample data and records nothing.
+// To use your backend, create Local.xcconfig (it is ignored by Git):
+//   BACKEND_HOST = 127.0.0.1:8789
+//   APP_ACCESS_TOKEN = the value from the backend's .env
+BACKEND_HOST =
+APP_ACCESS_TOKEN =
+#include? "Local.xcconfig"
