@@ -54,13 +54,13 @@
     },
     {
       "name": "path_provider",
-      "version": "2.1.6",
-      "archive_sha256": "a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825",
-      "published_at": "2026-06-15T13:51:07.158561Z",
-      "registry_url": "https://pub.dev/packages/path_provider/versions/2.1.6",
-      "archive_url": "https://pub.dev/api/archives/path_provider-2.1.6.tar.gz",
+      "version": "2.1.7",
+      "archive_sha256": "0c96a414722bb63f2aa059adef62ff675bb019630b02d45813aedd09669fd413",
+      "published_at": "2026-12-17T17:44:36.186207Z",
+      "registry_url": "https://pub.dev/packages/path_provider/versions/2.1.7",
+      "archive_url": "https://pub.dev/api/archives/path_provider-2.1.7.tar.gz",
       "license": "BSD-3-Clause",
-      "age_gate": "Published more than seven days before 2026-10-20."
+      "age_gate": "Published more than seven days before 2026-12-28."
     },
     {
       "name": "device_info_plus",
