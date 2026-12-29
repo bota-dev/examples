@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, ScrollView, Text, TextInput } from 'react-native';
 import type { ConnectedDevice, DiscoveredDevice } from '@bota.dev/react-native-app-sdk';
-import { createBackend, type Ownership } from './backend';
+import { BackendError, createBackend, type Ownership } from './backend';
+import { WiFiError, wifiFor } from './wifi';
+import { WiFiPanel } from './WiFiPanel';
 import { createBota, requestBluetoothPermission } from './bota';
 import { ConfirmPendingError, connectVerified, finishPairing, pair, unpair } from './pairing';
 
 export default function App() {
   const bota = useRef<ReturnType<typeof createBota> | null>(null);
+  const session = useRef<ReturnType<typeof wifiFor> | null>(null);
+  function retireWiFi() {
+    session.current?.close();
+    session.current = null;
+  }
+  const inProgress = useRef(false);
+  const connection = useRef<ConnectedDevice | null>(null);
+  const [country, setCountry] = useState('Not checked on this connection');
   const [address, setAddress] = useState('http://127.0.0.1:8788');
   const [token, setToken] = useState('');
   const [serial, setSerial] = useState('');
@@ -20,7 +30,14 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    const clear = () => { setDevice(null); setOwnership(null); };
+    const clear = () => {
+      retireWiFi();
+      connection.current = null;
+      setDevice(null);
+      setOwnership(null);
+      setCountry('Not checked on this connection');
+      setMessage('Bluetooth disconnected. Reconnect and check status before retrying.');
+    };
     void (async () => {
       try {
         await requestBluetoothPermission();
@@ -32,7 +49,7 @@ export default function App() {
           if (active) setFound((old) => [...old.filter((x) => x.id !== item.id), item]);
         });
         client.devices.on('connectionStateChanged', (_id, state) => {
-          if (active && state === 'disconnected') clear();
+          if (active && state === 'disconnected' && connection.current?.id === _id) clear();
         });
         client.on('bluetoothStateChanged', (state) => {
           if (!active) return;
@@ -47,24 +64,70 @@ export default function App() {
     })();
     return () => {
       active = false;
+      retireWiFi();
+      connection.current = null;
       void bota.current?.destroy().catch(() => {});
       bota.current = null;
     };
   }, []);
 
   async function run(progress: string, action: (client: ReturnType<typeof createBota>['client']) => Promise<string>) {
-    if (busy || !bota.current) return;
+    if (inProgress.current || !bota.current || (device && device !== connection.current)) return;
+    inProgress.current = true;
+    const current = () => !!bota.current && (!device || connection.current === device);
     setBusy(true);
     setMessage(progress);
-    try { setMessage(await action(bota.current.client)); }
+    try {
+      const result = await action(bota.current.client);
+      if (current()) setMessage(result);
+    }
     catch (error) {
       if (error instanceof ConfirmPendingError) setPendingId(error.pairingId);
-      setMessage(error instanceof Error ? error.message : 'Something went wrong.');
-    } finally { setBusy(false); }
+      if (current() || error instanceof ConfirmPendingError) setMessage(error instanceof Error ? error.message : 'Something went wrong.');
+    } finally { inProgress.current = false; setBusy(false); }
   }
 
   const backend = () => createBackend(address, token);
-  const refresh = async (serialNumber: string) => setOwnership(await backend().lookup(serialNumber));
+  const refresh = async (connected: ConnectedDevice) => {
+    const next = await backend().lookup(connected.serialNumber);
+    if (connection.current !== connected) throw new Error('Connection changed. Connect again.');
+    retireWiFi();
+    setOwnership(next);
+    return next;
+  };
+
+  function wifi(connected: ConnectedDevice, owner: Ownership) {
+    if (!bota.current || connection.current !== connected) throw new WiFiError('Connect again.');
+    return session.current ??= wifiFor(bota.current.client.devices, backend(), connected, owner, result => {
+      if (connection.current === connected) setCountry(`${result.countryAlpha2} · revision ${result.countryRevision} applied`);
+    }, () => connection.current === connected && bota.current?.client.isBluetoothReady === true, bota.current.setupSession);
+  }
+
+  function wifiMessage(error: unknown) {
+    const { code, protocolStatus } = (error ?? {}) as { code?: string; protocolStatus?: number };
+    if (code === 'protocol_rejected' && Number.isInteger(protocolStatus)) return `Device rejected the request (result ${protocolStatus}).`;
+    if (code === 'stale_binding') return 'Pairing changed. Connect again to check ownership.';
+    if (code === 'country_configuration_unavailable') return 'Project country unavailable. Check the project and try again.';
+    return error instanceof WiFiError || error instanceof BackendError ? error.message :
+      'Wi-Fi operation incomplete. Check the connection and device status before retrying.';
+  }
+
+  async function afterPair(connected: ConnectedDevice | null, confirmed: Awaited<ReturnType<typeof finishPairing>>) {
+    setPendingId(null);
+    if (!connected || connected !== connection.current) return 'Paired. Reconnect to set up Wi-Fi.';
+    setOwnership(null); // Confirmation succeeded. A failed lookup must not offer another pairing.
+    try {
+      const owner = await refresh(connected);
+      if (owner.state !== 'yours' || confirmed.device_id !== owner.device_id ||
+        confirmed.binding_generation !== owner.binding_generation) return 'Pairing changed. Reconnect to check ownership.';
+      if (!connected.capabilities?.wifiUpload) return 'Paired. This device does not advertise Wi-Fi.';
+      setMessage('Paired. Applying the project country…');
+      await wifi(connected, owner).onBound(confirmed);
+      return 'Paired. Project country applied.';
+    } catch (error) {
+      return `Paired. ${wifiMessage(error)} Try Wi-Fi setup again without pairing again.`;
+    }
+  }
 
   const search = () => run('Searching for 10 seconds…', async (client) => {
     backend(); // Check the address and token before using Bluetooth.
@@ -76,36 +139,40 @@ export default function App() {
   const connect = (item: DiscoveredDevice) => run('Connecting. Accept the Bluetooth request if your phone shows one.', async (client) => {
     client.devices.stopScan();
     const connected = await connectVerified(client.devices, item, serial);
+    if (bota.current?.client !== client || !client.isBluetoothReady || !client.devices.getConnectedDevices().includes(connected)) throw new Error('Connection lost.');
+    connection.current = connected;
     setDevice(connected);
     setFound([]);
-    await refresh(connected.serialNumber);
+    const owner = await refresh(connected);
+    if (owner.state === 'yours' && connected.capabilities?.wifiUpload && !pendingId) {
+      try { await wifi(connected, owner).onReconnect(); }
+      catch (error) { return `Connected. ${wifiMessage(error)}`; }
+    }
     return 'Connected. The serial number matches.';
   });
 
   const startPairing = (connected: ConnectedDevice) => run('Pairing. Keep the device close.', async (client) => {
-    await pair(client.devices, backend(), connected);
-    setPendingId(null);
-    await refresh(connected.serialNumber);
-    return 'Paired. The device is yours.';
+    const confirmed = await pair(client.devices, backend(), connected);
+    return afterPair(connected, confirmed);
   });
 
   const finish = (pairingId: string) => run('Finishing…', async () => {
-    try { await finishPairing(backend(), pairingId); }
+    try { return await afterPair(device, await finishPairing(backend(), pairingId)); }
     catch (error) {
       if (!(error instanceof ConfirmPendingError)) setPendingId(null);
       throw error;
     }
-    setPendingId(null);
-    if (device) await refresh(device.serialNumber);
-    return 'Paired. The device is yours.';
   });
 
   const startUnpairing = (connected: ConnectedDevice, deviceId: string) => Alert.alert(
     'Unpair this device?', 'Recordings stay on the device. This is not a factory reset.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Unpair', style: 'destructive', onPress: () => void run('Unpairing. Keep the device close.', async (client) => {
+        retireWiFi();
         await unpair(client.devices, backend(), connected, deviceId);
-        await refresh(connected.serialNumber);
+        setOwnership(null);
+        setCountry('Not checked on this connection');
+        await refresh(connected);
         return 'Unpaired. Recordings were kept.';
       }) },
     ]);
@@ -132,10 +199,17 @@ export default function App() {
       ))}
       {device && !pendingId && ownership?.state === 'available' &&
         <Button title="Pair" disabled={busy} onPress={() => void startPairing(device)} />}
+      {device && ownership?.state === 'yours' && !pendingId && (
+        device.capabilities?.wifiUpload ? <WiFiPanel key={ownership.binding_generation} busy={busy} country={country}
+          run={(progress, action) => void run(progress, async () => {
+            try { return await action(wifi(device, ownership)); }
+            catch (error) { return wifiMessage(error); }
+          })} /> : <Text>This device does not advertise Wi-Fi.</Text>
+      )}
       {device && ownership?.state === 'yours' && ownership.device_id &&
         <Button title="Unpair" color="#b00020" disabled={busy} onPress={() => startUnpairing(device, ownership.device_id!)} />}
       {device && ownership?.state === 'unavailable' && <Text>This device is paired with someone else.</Text>}
-      {device && <Button title="Disconnect" disabled={busy} onPress={() => void run('Disconnecting…', async (client) => {
+      {device && <Button title="Disconnect Bluetooth" disabled={busy} onPress={() => void run('Disconnecting…', async (client) => {
         await client.devices.disconnect(device);
         return 'Disconnected.';
       })} />}

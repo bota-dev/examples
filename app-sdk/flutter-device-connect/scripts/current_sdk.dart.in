@@ -1,0 +1,319 @@
+// Compiled in the optional source preview. See scripts/local-preview.mjs.
+import 'package:bota_app_sdk/bota_app_sdk.dart';
+
+import 'binding.dart';
+import 'connection.dart';
+
+/// Return the device's live state. Never infer 'unpaired' from a failed read.
+Future<BotaPairingState> pairingState(DeviceTarget target) async {
+  target.check();
+  final state = await target.client.controls.readPairingState(target.device);
+  target.check();
+  return state;
+}
+
+/// Bind the live device and pass the whole confirmation to the setup session.
+Future<Map<String, dynamic>> bindCurrent(
+  DeviceTarget target,
+  Pairing pairing,
+  AppRequest request,
+  SaveStep save,
+) async {
+  final result = await pairing.bind(
+    target,
+    request,
+    save: save,
+    readHasCredential: () async =>
+        (await pairingState(target)) != BotaPairingState.unpaired,
+  );
+  target.check();
+  return result;
+}
+
+/// Use this with BoundTarget.verifyAccess. Also recheck your authenticated
+/// account and project in isCurrent and the server's route handler.
+Future<void> verifyBinding(
+  DeviceTarget target,
+  AppRequest request,
+  String deviceId,
+  int generation,
+) async {
+  if (await pairingState(target) != BotaPairingState.paired) {
+    throw StateError('Check live pairing');
+  }
+  await _owner(target, request, deviceId, generation);
+}
+
+Future<void> _owner(
+  DeviceTarget target,
+  AppRequest request,
+  String deviceId,
+  int generation,
+) async {
+  target.check();
+  final serial = Uri.encodeQueryComponent(target.device.serialNumber);
+  final owner = await request(
+    'GET',
+    '/api/devices?serial_number=$serial',
+    null,
+  );
+  target.check();
+  if (owner['state'] != 'yours' ||
+      owner['device_id'] != deviceId ||
+      owner['binding_generation'] != generation) {
+    throw StateError('Binding changed');
+  }
+}
+
+/// Remove only. A new binding or an uncertain device result blocks server unpair.
+Future<void> unbindCurrent(
+  BoundTarget bound,
+  AppRequest request, {
+  required bool userConfirmed,
+}) async {
+  if (!userConfirmed) throw StateError('Confirm unpair');
+  final target = bound.target;
+  final path = '/api/devices/${bound.deviceId}';
+  await bound.prepare('unbind', bound.deviceId);
+  target.check();
+  final cleared = await target.client.provisioning.deprovisionAuthorized(
+    target.device,
+    grant: (nonce) async {
+      target.check();
+      final reply = await request('POST', '$path/grant', {'nonce_d': nonce});
+      target.check();
+      return reply['grant_blob'] as String;
+    },
+  );
+  if (!cleared.success) throw StateError('Device did not confirm removal');
+  await bound.persistIntent('deviceCleared', bound.deviceId);
+  await _owner(target, request, bound.deviceId, bound.generation);
+  target.check();
+  final result = await request('POST', '$path/unpair', null);
+  target.check();
+  if (result['state'] != 'unpaired') throw StateError('Reconcile unpair');
+}
+
+enum Control { start, pause, resume, stop }
+
+Future<BotaRecordingActivity> activity(BoundTarget bound) async {
+  await bound.verify();
+  final target = bound.target;
+  target.check();
+  final current = await target.client.controls.readRecordingActivity(
+    target.device,
+  );
+  target.check();
+  if (current == null) throw StateError('Recording activity unavailable');
+  return current;
+}
+
+Future<BotaRecordingActivity> record(
+  BoundTarget bound,
+  Control command, {
+  String? selectedUuid,
+  required Future<String> Function(Control action, String? uuid, String nonce)
+  authorize,
+}) async {
+  final target = bound.target;
+  final before = await activity(bound);
+  final controls = target.client.controls;
+  final device = target.device;
+  final allowed = switch (command) {
+    Control.start => before.state == 'idle' && selectedUuid == null,
+    Control.pause => before.pauseSupported && before.state == 'recording',
+    Control.resume => before.pauseSupported && before.state == 'paused',
+    Control.stop => before.state == 'recording' || before.state == 'paused',
+  };
+  if (!allowed ||
+      (command != Control.start &&
+          (selectedUuid == null ||
+              selectedUuid.isEmpty ||
+              before.recordingUuid != selectedUuid))) {
+    throw StateError('Refresh the active recording');
+  }
+  await bound.prepare(command.name, selectedUuid ?? bound.deviceId);
+  Future<String> grant(String nonce) async {
+    target.check();
+    final value = await authorize(command, selectedUuid, nonce);
+    target.check();
+    return value;
+  }
+
+  target.check();
+  final result = await switch (command) {
+    Control.start => controls.requestStartRecording(device, grant: grant),
+    Control.pause => controls.requestPauseRecording(
+      device,
+      recordingUuid: selectedUuid!,
+      grant: grant,
+    ),
+    Control.resume => controls.requestResumeRecording(
+      device,
+      recordingUuid: selectedUuid!,
+      grant: grant,
+    ),
+    Control.stop => controls.requestStopRecording(
+      device,
+      recordingUuid: selectedUuid!,
+      grant: grant,
+    ),
+  };
+  target.check();
+  if (!result.success) throw StateError('Device rejected recording command');
+  final after = await activity(bound);
+  final expected = switch (command) {
+    Control.stop => 'idle',
+    Control.pause => 'paused',
+    _ => 'recording',
+  };
+  if (after.state != expected ||
+      (command == Control.start && (after.recordingUuid ?? '').isEmpty) ||
+      ((command == Control.pause || command == Control.resume) &&
+          after.recordingUuid != selectedUuid)) {
+    throw StateError('Reconcile recording state');
+  }
+  return after;
+}
+
+/// V2 is explicit. A legacy catalog cannot supply this selection.
+Future<List<BotaEncryptedUploadV2Recording>> encryptedCatalog(
+  BoundTarget bound,
+) async {
+  await bound.verify();
+  final target = bound.target;
+  target.check();
+  final rows = await target.client.recordings.listEncryptedUploadV2Recordings(
+    target.device,
+  );
+  target.check();
+  return rows;
+}
+
+/// Install the engine's native upload authorizer before calling this method.
+/// It must check current ownership, the exact selection and no active upload.
+Future<void> syncEncrypted(
+  BoundTarget bound,
+  BotaEncryptedUploadV2Recording row, {
+  required String operationId,
+  required BotaUploadTransport transport,
+}) async {
+  // The local route retains BLE. Marked recordings use the native marker
+  // capability and submission callback. They cannot release BLE mid-transfer.
+  // For ordinary offline delivery see LocalDelivery.start.
+  final target = bound.target;
+  await bound.prepare(
+    'sync-${transport.name}-${row.uuid}-${row.generation}',
+    operationId,
+  );
+  await requireIdle(target);
+  target.check();
+  await target.client.recordings.syncEncryptedRecordingV2(
+    target.device,
+    row,
+    deviceId: bound.deviceId,
+    bindingGeneration: bound.generation,
+    operationId: operationId,
+    transport: transport,
+  );
+  target.check();
+  // The native workflow delivers the verified receipt and sends CONFIRM.
+  // Refresh the catalog. Do not call recordings.confirm after this method.
+}
+
+/// Resolve the same release's UFW URL through the configured firmware callback.
+/// A grant, digest and image from different releases must never be combined.
+Future<void> installFirmware(
+  BoundTarget bound,
+  BotaFirmwareImage image, {
+  required String sha256,
+  required Future<String> Function(String sourceId) otaGrant,
+  required void Function(BotaFirmwareProgress progress) showProgress,
+}) async {
+  final target = bound.target;
+  await bound.prepare('bleFirmware', image.sourceId);
+  final status = await deviceStatus(target);
+  if (status.state != BotaDeviceState.idle ||
+      status.flags.syncActive ||
+      status.flags.lowBattery) {
+    throw StateError('Check battery and wait for idle');
+  }
+  target.check();
+  BotaFirmwarePhase? phase;
+  await for (final progress in target.client.ota.updateAuthorized(
+    target.device,
+    image,
+    sha256: sha256,
+    grant: () async {
+      // Native has verified this exact UFW. The grant service must recheck
+      // ownership, the binding generation and the assigned release.
+      target.check();
+      final grant = await otaGrant(image.sourceId);
+      target.check();
+      return grant;
+    },
+  )) {
+    target.check();
+    phase = progress.phase;
+    showProgress(progress);
+  }
+  if (phase != BotaFirmwarePhase.complete) {
+    throw StateError('Verify firmware after reconnect');
+  }
+}
+
+/// Only acknowledge identifiers the authenticated server accepted in this batch.
+Future<void> diagnostics(
+  BoundTarget bound,
+  Future<List<String>> Function(BotaDeviceDiagnosticsBatch batch) send,
+) async {
+  await bound.verify();
+  final target = bound.target;
+  final logs = target.client.logs;
+  target.check();
+  final batch = await logs.readDiagnosticEvents(target.device);
+  target.check();
+  if (batch.events.isEmpty) return;
+  final accepted = List<String>.unmodifiable(await send(batch));
+  target.check();
+  final seen = batch.events.map((event) => event.eventId).toSet();
+  if (accepted.isEmpty) return;
+  if (accepted.toSet().length != accepted.length ||
+      !seen.containsAll(accepted)) {
+    throw StateError('Unexpected diagnostics acknowledgment');
+  }
+  await bound.verify();
+  target.check();
+  await logs.acknowledgeDiagnosticEvents(
+    target.device,
+    acceptedEventIds: accepted,
+  );
+  target.check();
+}
+
+/// Install once with Administration.configuration(firmware: ...). Resolve only
+/// the active owner-scoped release and reject any changed image or URL origin.
+BotaFirmwareCallback firmwareSource({
+  required BotaFirmwareImage Function() activeImage,
+  required String allowedHost,
+  required Future<Uri> Function(BotaFirmwareImage image) downloadUrl,
+}) => (request) async {
+  final image = activeImage();
+  if (request.sourceId != image.sourceId ||
+      request.version != image.version ||
+      request.sizeBytes != image.sizeBytes ||
+      request.crc32 != image.crc32) {
+    throw StateError('Firmware assignment changed');
+  }
+  final uri = await downloadUrl(image);
+  if (activeImage() != image ||
+      uri.scheme != 'https' ||
+      allowedHost.isEmpty ||
+      uri.host != allowedHost ||
+      uri.port != 443 ||
+      uri.userInfo.isNotEmpty ||
+      uri.hasFragment) {
+    throw StateError('Invalid firmware source');
+  }
+  return BotaFirmwareSource(requestId: request.requestId, url: uri);
+};

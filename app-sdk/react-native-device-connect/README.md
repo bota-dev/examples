@@ -2,8 +2,19 @@
 
 Scan, pick a device, compare its serial number with the one you type, read its status
 and disconnect. It uses the [Bota App SDK](https://docs.bota.dev/api-reference/client-sdks)
-(`@bota.dev/react-native-app-sdk` 2.0.0-beta.27, beta). Copy [App.tsx](App.tsx) and
+(`@bota.dev/react-native-app-sdk` 2.0.0-beta.28, beta). Copy [App.tsx](App.tsx) and
 [identity.ts](identity.ts).
+
+[Browse the 19 TypeScript scenarios](SCENARIOS.md) for binding, recording,
+transfers, firmware and diagnostics. The additional functions compile with the
+sample. Use the host callbacks in the guide to integrate them. See
+[marked recording transfer](SCENARIOS.md#marked-recordings) for the BLE-controlled
+route and [offline handover](SCENARIOS.md#offline-handover) for delayed delivery
+of an ordinary recording.
+
+For **Wi-Fi setup**, use the [binding app and backend](../../end-to-end/device-binding/README.md#wi-fi-setup).
+It creates the secure JavaScript runtime and delivers the signed country configuration.
+This smaller app uses the default client for discovery and status only.
 
 ## Run
 
@@ -45,6 +56,6 @@ serial does not match, the app disconnects.
   `NODE_OPTIONS=--max-old-space-size=4096`.
 - Rebuild the native app after you change the SDK version.
 
-**Tested:** type check, unit tests, an Android APK and an iOS simulator build in CI. An
-earlier SDK version passed connect, status and reconnect on one Android phone with a
-Bota Pin. No iPhone test.
+**Tested on beta.28:** type checking and unit tests. CI builds the Android APK
+and iOS simulator app. An earlier SDK version passed connect, status and
+reconnect on one Android phone with a Bota Pin. No iPhone test.

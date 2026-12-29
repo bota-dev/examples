@@ -37,7 +37,7 @@ Run the commands in the example's own guide, and with Node.js 22.23.2 or newer:
 
 ```sh
 node scripts/check-catalog.mjs
-node --test scripts/test-catalog.mjs
+node --test scripts/test-catalog.mjs scripts/test-mobile-scenarios.mjs
 ```
 
 If you change a Node.js API example or a recording backend, also run:

@@ -270,8 +270,8 @@
   "related_sources": [
     {
       "path": "app-sdk/android-device-connect/app/src/main/java/dev/bota/examples/connect/MainActivity.kt",
-      "source_sha256": "26dc74a496d42e574d727d13290e2e585eacc375aa9d463edd0ca0db15aa43ae",
-      "reason": "Activity source inspected for externally supplied Intent control/data"
+      "source_sha256": "7a368cb473203063fd7696b64c9be8f527171b3eff09c12a26e2d8a7aecba960",
+      "reason": "Launcher Activity still reads no Intent data. Wi-Fi commands require in-app serial selection and user actions. The scan dialog receives only the local selection."
     },
     {
       "path": "app-sdk/android-recording-catalog/app/src/main/java/dev/bota/examples/catalog/MainActivity.kt",

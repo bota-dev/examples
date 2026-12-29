@@ -9,10 +9,14 @@ struct DeviceActions: Sendable {
     var scan: @Sendable () async throws -> AsyncThrowingStream<DiscoveredDevice, Error>
     var connect: @Sendable (String, DiscoveredDevice) async throws -> ConnectedDevice
     var readStatus: @Sendable () async throws -> DeviceStatus
+    var paired: @Sendable (ConnectedDevice) async throws -> Bool
+    var wifiStatus: @Sendable (ConnectedDevice) async throws -> WiFiStatusInfo
+    var wifiScan: @Sendable (ConnectedDevice) async throws -> DeviceWiFiScanResult
     var updates: @Sendable () async -> AsyncStream<ConnectedDevice?>
     var cancel: @Sendable () async throws -> Void
     var disconnect: @Sendable () async throws -> Void
     var destroy: @Sendable () async -> Void
+    var client: BotaDeviceClient? = nil
 
     static func live() -> Self {
         let client = BotaDeviceClient()
@@ -21,16 +25,25 @@ struct DeviceActions: Sendable {
             scan: { try await client.devices.startScan(timeoutMilliseconds: 10_000) },
             connect: { try await client.devices.connect(serialNumber: $0, device: $1) },
             readStatus: { try await client.devices.readStatus() },
+            paired: { try await client.controls.isProvisioned($0) },
+            wifiStatus: { try await client.wifi.readStatus($0) },
+            wifiScan: { try await client.wifi.scanNetworks($0) },
             updates: { await client.devices.connectionUpdates() },
-            cancel: { try await client.devices.cancelCurrentOperation() },
+            cancel: {
+                await client.wifi.cancelCurrentOperation()
+                try await client.devices.cancelCurrentOperation()
+            },
             disconnect: { try await client.devices.disconnect() },
-            destroy: { await client.destroy() }
+            destroy: { await client.destroy() }, client: client
         )
     }
 }
 
 @MainActor
 final class ConnectModel: ObservableObject {
+    @Published var serial = ""
+    @Published var countryApplied = false
+    @Published private(set) var wifi: String?
     @Published private(set) var devices: [DiscoveredDevice] = []
     @Published private(set) var connected: ConnectedDevice?
     @Published private(set) var status: DeviceStatus?
@@ -38,6 +51,10 @@ final class ConnectModel: ObservableObject {
     @Published private(set) var busy = false
     @Published private(set) var message = "Initializing Bluetooth…"
 
+    #if BOTA_LOCAL_WIFI
+    let preview = WiFiPreview()
+    var previewClient: BotaDeviceClient? { actions.client }
+    #endif
     private let actions: DeviceActions
     private var desiredActive = false
     private var generation = 0
@@ -138,7 +155,42 @@ final class ConnectModel: ObservableObject {
         }
     }
 
-    func disconnect() {
+    func readWiFi() { inspectWiFi(scan: false) }
+    func scanWiFi() { inspectWiFi(scan: true) }
+
+    private func inspectWiFi(scan: Bool) {
+        guard let device = connected, !scan || countryApplied else { return }
+        let current = connectionGeneration
+        run {
+            self.wifi = nil
+            do {
+                let paired = try await self.actions.paired(device)
+                guard self.ready, self.connectionGeneration == current else { return }
+                guard paired else {
+                    self.countryApplied = false
+                    self.message = "Pairing unconfirmed. Disconnect and complete Wi-Fi setup first."
+                    return
+                }
+                let summary: String
+                if scan {
+                    guard self.countryApplied else { return }
+                    let result = try await self.actions.wifiScan(device)
+                    summary = "Networks found by the device: \(result.networks.count)"
+                } else {
+                    let result = try await self.actions.wifiStatus(device)
+                    summary = "Device Wi-Fi: \(result.status)"
+                }
+                guard self.ready, self.connectionGeneration == current else { return }
+                self.wifi = summary
+                self.message = "Wi-Fi check complete."
+            } catch {
+                guard self.ready, self.connectionGeneration == current else { return }
+                self.message = "Wi-Fi check failed. Check device support, pairing and setup."
+            }
+        }
+    }
+
+    func disconnect(forSetup: Bool = false) {
         guard connected != nil, ready, !busy else { return }
         clearConnection()
         run {
@@ -146,7 +198,9 @@ final class ConnectModel: ObservableObject {
                 try await self.actions.disconnect()
                 try Task.checkCancellation()
                 self.clearConnection()
-                self.message = "Disconnected."
+                self.message = forSetup
+                    ? "Disconnected. Use the Swift source preview for Wi-Fi setup. Disconnect there before reconnecting here."
+                    : "Disconnected."
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
@@ -159,7 +213,7 @@ final class ConnectModel: ObservableObject {
         }
     }
 
-    private func run(_ action: @escaping @MainActor () async throws -> Void) {
+    func run(_ action: @escaping @MainActor () async throws -> Void) {
         guard ready, !busy, !cleanupFailed else { return }
         busy = true
         let current = generation
@@ -177,16 +231,26 @@ final class ConnectModel: ObservableObject {
 
     private func acceptConnection(_ device: ConnectedDevice?) {
         if connected?.id != device?.id || connected?.serialNumber != device?.serialNumber {
+            #if BOTA_LOCAL_WIFI
+            preview.close()
+            #endif
             connectionGeneration += 1
             status = nil
+            wifi = nil
+            countryApplied = false
         }
         connected = device
     }
 
     private func clearConnection() {
+        #if BOTA_LOCAL_WIFI
+        preview.close()
+        #endif
         connectionGeneration += 1
         connected = nil
         status = nil
+        wifi = nil
+        countryApplied = false
     }
 
     private func stop() async {

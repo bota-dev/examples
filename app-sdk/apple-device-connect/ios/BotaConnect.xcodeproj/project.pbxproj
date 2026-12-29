@@ -7,6 +7,12 @@
         A10000000000000000000001 = {isa = PBXBuildFile; fileRef = A20000000000000000000001; };
         A10000000000000000000002 = {isa = PBXBuildFile; fileRef = A20000000000000000000002; };
         A10000000000000000000003 = {isa = PBXBuildFile; productRef = A90000000000000000000002; };
+        A10000000000000000000005 = {isa = PBXBuildFile; fileRef = A20000000000000000000005; };
+        A20000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BindingExamples.swift; path = ../Sources/BotaConnect/BindingExamples.swift; sourceTree = SOURCE_ROOT; };
+        A10000000000000000000006 = {isa = PBXBuildFile; fileRef = A20000000000000000000006; };
+        A20000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DeviceExamples.swift; path = ../Sources/BotaConnect/DeviceExamples.swift; sourceTree = SOURCE_ROOT; };
+        A10000000000000000000007 = {isa = PBXBuildFile; fileRef = A20000000000000000000007; };
+        A20000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecordingExamples.swift; path = ../Sources/BotaConnect/RecordingExamples.swift; sourceTree = SOURCE_ROOT; };
         A20000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = App.swift; path = ../Sources/BotaConnect/App.swift; sourceTree = SOURCE_ROOT; };
         A20000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConnectModel.swift; path = ../Sources/BotaConnect/ConnectModel.swift; sourceTree = SOURCE_ROOT; };
         A20000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = BotaConnect.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -19,7 +25,7 @@
         };
         A40000000000000000000001 = {
             isa = PBXGroup;
-            children = (A20000000000000000000001, A20000000000000000000002, A20000000000000000000004, A40000000000000000000002, );
+            children = (A20000000000000000000001, A20000000000000000000002, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000004, A40000000000000000000002, );
             sourceTree = "<group>";
         };
         A40000000000000000000002 = {isa = PBXGroup; children = (A20000000000000000000003, ); name = Products; sourceTree = "<group>"; };
@@ -53,7 +59,7 @@
         A60000000000000000000001 = {
             isa = PBXSourcesBuildPhase;
             buildActionMask = 2147483647;
-            files = (A10000000000000000000001, A10000000000000000000002, );
+            files = (A10000000000000000000001, A10000000000000000000005, A10000000000000000000006, A10000000000000000000007, A10000000000000000000002, );
             runOnlyForDeploymentPostprocessing = 0;
         };
         A60000000000000000000002 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
@@ -109,7 +115,7 @@
         A90000000000000000000001 = {
             isa = XCRemoteSwiftPackageReference;
             repositoryURL = "https://github.com/bota-dev/app-sdk.git";
-            requirement = {kind = exactVersion; version = "2.0.0-beta.27"; };
+            requirement = {kind = exactVersion; version = "2.0.0-beta.28"; };
         };
         A90000000000000000000002 = {isa = XCSwiftPackageProductDependency; package = A90000000000000000000001; productName = BotaAppSDK; };
     };

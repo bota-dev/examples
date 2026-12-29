@@ -14,6 +14,8 @@ const routes = [
   ['POST', new RegExp(`^/api/pairings/${UUID}/abort$`), (service, [, id]) => service.abort(id)],
   ['POST', new RegExp(`^/api/pairings/${UUID}/grant$`), (service, [, id], body) => service.pairingGrant(id, body)],
   ['POST', new RegExp(`^/api/devices/${DEVICE}/grant$`), (service, [, id], body) => service.deviceGrant(id, body)],
+  ['POST', new RegExp(`^/api/devices/${DEVICE}/country-sync$`), (service, [, id], body) => service.syncCountry(id, body)],
+  ['POST', new RegExp(`^/api/devices/${DEVICE}/wifi-config/grant$`), (service, [, id], body) => service.wifiGrant(id, body)],
   ['POST', new RegExp(`^/api/devices/${DEVICE}/unpair$`), (service, [, id]) => service.unpair(id)],
 ];
 

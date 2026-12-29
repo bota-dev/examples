@@ -3,8 +3,12 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
+import { createBackend } from '../app/backend.ts';
+import { connectVerified, pair as pairDevice } from '../app/pairing.ts';
+import { wifiFor } from '../app/wifi.ts';
 import { BindingService, readConfig } from './binding.mjs';
 import { createApp } from './server.mjs';
 
@@ -14,8 +18,17 @@ const PK = 'ab'.repeat(64);
 const NONCE = '0f'.repeat(16);
 const ENVELOPE = 'opaque-encrypted-credential';
 const start = { serial_number: SERIAL, model: 'bota_pin', pk_d: PK, has_credential: false, firmware_version: '1.2.0' };
+const country = {
+  protocol_version: 1, binding_generation: 1, country_alpha2: 'GB', country_revision: '5',
+  expected_firmware_version: '1.2.0',
+  document: { format: 'bota-country-config-v1', encoding: 'base64url', data: Buffer.alloc(264, 1).toString('base64url') },
+};
+const countryPath = '/api/devices/dev_abc123/country-sync';
+const grantPath = '/api/devices/dev_abc123/wifi-config/grant';
+const sync = { binding_generation: 1, firmware_version: '1.2.0', force: true };
+const wifi = { binding_generation: 1, protocol_version: 3, auth_nonce: NONCE, action: 'set' };
 
-/** A small Bota API that follows the public bind, confirm, abort and unbind pages. */
+/** Simulates Bota's public binding, heartbeat and Wi-Fi grant endpoints. */
 function fakeBota() {
   const state = { device: null, attempts: new Map(), calls: [], lose: null, elsewhere: false, count: 0 };
   const reject = (status, code) => [status, { error: { code, message: 'private upstream detail' } }];
@@ -34,17 +47,30 @@ function fakeBota() {
       if (d.status !== 'unbound') return reject(409, 'resource_already_exists');
       for (const attempt of state.attempts.values()) attempt.active = false;
       const id = `sk_attempt${++state.count}`;
-      state.attempts.set(id, { active: true, confirmed: false, user: body.end_user_id });
+      state.attempts.set(id, { active: true, confirmed: false, user: body.end_user_id, country: body.country_protocol_version === 1 });
       return [200, { ...d, binding_attempt_id: id, binding_expires_at: new Date(Date.now() + 600_000).toISOString(),
         credential_envelope: { format: 'bota-device-token-v1', encoding: 'base64url', data: ENVELOPE } }];
     }
     const attempt = state.attempts.get(attemptId);
     if (step === 'confirm') {
       if (!attempt?.active) return reject(400, 'invalid_request');
-      if (!attempt.confirmed) Object.assign(d, { status: 'bound', end_user_id: attempt.user, binding_generation: d.binding_generation + 1 });
+      if (attempt.confirmed) return [200, d];
+      Object.assign(d, { status: 'bound', end_user_id: attempt.user, binding_generation: d.binding_generation + 1 });
       attempt.confirmed = true;
-      return [200, d];
+      return [200, attempt.country ? { ...d, country_config: state.country ?? country } : d];
     }
+    if (action === 'heartbeat') return [200, {
+      status: 'ok', pending_commands: [{ grant_token: 'other-material' }],
+      country_sync_result: state.syncResult ?? 'accepted',
+      ...(body.country_sync?.force ? { country_config: state.country ?? country } : {}),
+    }];
+    if (action === 'wifi-config' && attemptId === 'grant') return [201, {
+      format: `bota-wifi-config-v${body.protocol_version}`, request_id: '42',
+      envelope_base64: Buffer.alloc(body.protocol_version === 3 ? 541 : 509, 2).toString('base64'),
+      key_base64: Buffer.alloc(32, 3).toString('base64'), expires_at: new Date(Date.now() + 60_000).toISOString(),
+      auth_nonce: body.auth_nonce, action: body.action, binding_generation: d.binding_generation,
+      serial_number: d.serial_number, extra: 'other-material', ...state.grantChanges,
+    }];
     if (step === 'abort') { if (attempt && !attempt.confirmed) attempt.active = false; return [204, null]; }
     if (action === 'deprovision-grant') return [201, { grant_blob: `grant-for-${body.nonce_d}`, expires_at: new Date().toISOString() }];
     if (action === 'unbind') {
@@ -86,7 +112,7 @@ async function setup(t) {
     const text = await response.text();
     return { status: response.status, body: JSON.parse(text), text, headers: response.headers };
   };
-  return { ...bota.state, state: bota.state, database, call, restart: async () => { await shut(); await boot(); } };
+  return { ...bota.state, state: bota.state, database, call, get origin() { return origin; }, restart: async () => { await shut(); await boot(); } };
 }
 const pair = async (f) => {
   const started = await f.call('POST', '/api/pairings', start);
@@ -102,11 +128,234 @@ test('a new device is registered, prepared with encrypted delivery and confirmed
   assert.equal(started.headers.get('cache-control'), 'no-store');
   assert.equal(f.state.device.status, 'unbound');
   const bind = f.state.calls.find((call) => call.path.endsWith('/bind'));
-  assert.deepEqual(bind.body, { end_user_id: 'eu_xyz789', pk_d: PK, credential_delivery: 'hpke_v1', confirmation_mode: 'device', firmware_version: '1.2.0' });
+  assert.deepEqual(bind.body, { end_user_id: 'eu_xyz789', pk_d: PK, credential_delivery: 'hpke_v1', confirmation_mode: 'device',
+    firmware_version: '1.2.0', country_protocol_version: 1 });
   assert.equal(bind.headers['idempotency-key'], undefined);
   const confirmed = await f.call('POST', `/api/pairings/${started.body.pairing_id}/confirm`);
+  assert.deepEqual(confirmed.body, { state: 'paired', device_id: 'dev_abc123', binding_generation: 1, country_config: country });
+  assert.deepEqual((await f.call('GET', `/api/devices?serial_number=${SERIAL}`)).body,
+    { state: 'yours', device_id: 'dev_abc123', binding_generation: 1 });
+});
+
+test('phone and local backend pair, apply country, then scan and join without sending credentials to either server', async (t) => {
+  const f = await setup(t);
+  const events = [];
+  const requests = [];
+  const backend = createBackend(f.origin, TOKEN, (url, init) => {
+    requests.push([url, init.body]);
+    const path = new URL(url).pathname;
+    if (path === countryPath) {
+      const request = JSON.parse(init.body);
+      events.push(request.force ? 'force' : request.state.status);
+    }
+    if (path === grantPath) events.push('grant');
+    return fetch(url, init);
+  });
+  const credentials = { ssid: 'Synthetic lab network', password: 'Synthetic test passphrase' };
+  const device = { id: 'peripheral', serialNumber: SERIAL, deviceType: 'bota_pin',
+    firmwareVersion: start.firmware_version, capabilities: { wifiUpload: true } };
+  let provisioned = false;
+  let rejectCountry = false;
+  const devices = {
+    connect: async () => device,
+    getConnectedDevices: () => [device],
+    readPublicKey: async () => PK,
+    isProvisioned: async () => provisioned,
+    provisionEnvelope: async (target, envelope) => {
+      assert.equal(target, device);
+      assert.equal(envelope, ENVELOPE);
+      provisioned = true;
+    },
+    getStatus: async () => ({ state: 'idle', flags: { syncActive: false } }),
+    applyCountryConfiguration: async (target, delivery) => {
+      events.push('apply');
+      assert.equal(target, device);
+      assert.deepEqual(delivery.document, country.document);
+      if (rejectCountry) throw Object.assign(new Error('device rejected country'), { code: 'protocol_rejected', protocolStatus: 255 });
+      return { result: 0, bindingGeneration: delivery.bindingGeneration,
+        countryAlpha2: delivery.countryAlpha2, countryRevision: delivery.countryRevision };
+    },
+    scanWiFiNetworks: async () => { events.push('scan'); return { networks: [{ ssid: credentials.ssid }] }; },
+    readWiFiProvisioningVersion: async () => 3,
+    readAuthNonce: async () => NONCE,
+    configureSecureWiFi: async (id, network, grant) => {
+      events.push('join');
+      assert.equal(id, device.id);
+      assert.deepEqual(network, credentials);
+      assert.equal(grant.format, 'bota-wifi-config-v3');
+      assert.equal(grant.authNonce, NONCE);
+      assert.equal(grant.keyBase64, Buffer.alloc(32, 3).toString('base64'));
+      assert.equal(grant.grantBlob, Buffer.alloc(541, 2).toString('base64'));
+      return { success: true };
+    },
+  };
+  const connected = await connectVerified(devices, { id: device.id }, SERIAL);
+  const confirmed = await pairDevice(devices, backend, connected);
+  const owner = await backend.lookup(SERIAL);
+  assert.deepEqual(owner, { state: 'yours', device_id: confirmed.device_id, binding_generation: confirmed.binding_generation });
+  // Optionally repeat this test against a packed SDK without changing the app dependency.
+  const candidate = process.env.BOTA_SDK_CANDIDATE_PACKAGE_JSON;
+  const factory = candidate ? createRequire(candidate)('@bota.dev/react-native-app-sdk/runtime').createWiFiSetupSession : undefined;
+  if (candidate) assert.equal(typeof factory, 'function');
+  const setupWiFi = wifiFor(devices, backend, connected, owner, () => {}, () => true, factory);
+  await setupWiFi.onBound(confirmed);
+  assert.deepEqual(events, ['apply', 'applied']);
+  assert.deepEqual(f.state.calls.at(-1).body.country_sync.state,
+    { status: 'applied', country_alpha2: country.country_alpha2, country_revision: country.country_revision });
+
+  events.length = 0;
+  assert.deepEqual(await setupWiFi.scan(), [{ ssid: credentials.ssid }]);
+  await setupWiFi.connect(credentials);
+  assert.deepEqual(events, ['force', 'apply', 'applied', 'scan', 'force', 'apply', 'applied', 'grant', 'join']);
+  assert.deepEqual(f.state.calls.at(-1).body, { ...wifi, end_user_id: 'eu_xyz789' });
+  for (const value of Object.values(credentials)) {
+    assert.ok(!JSON.stringify(requests).includes(value));
+    assert.ok(!JSON.stringify(f.state.calls).includes(value));
+  }
+
+  rejectCountry = true;
+  events.length = 0;
+  if (factory) {
+    await setupWiFi.scan(); // The device can enforce offline radio eligibility.
+    await assert.rejects(setupWiFi.connect(credentials), { code: 'protocol_rejected', protocolStatus: 255 });
+    assert.deepEqual(events, ['force', 'apply', 'failed', 'scan', 'force', 'apply', 'failed']);
+  } else {
+    await assert.rejects(setupWiFi.scan(), /result 255/);
+    await assert.rejects(setupWiFi.connect(credentials), /result 255/);
+    assert.deepEqual(events, ['force', 'apply', 'failed', 'force', 'apply', 'failed']);
+  }
+  assert.deepEqual(f.state.calls.at(-1).body.country_sync.state,
+    { status: 'failed', attempted_revision: country.country_revision, result: 255 });
+  assert.equal(f.state.device.status, 'bound');
+  assert.equal(f.state.calls.filter((call) => call.path.endsWith('/wifi-config/grant')).length, 1);
+  setupWiFi.close();
+  await assert.rejects(setupWiFi.scan(), /Connection lost/);
+});
+
+test('a missing firmware version still permits pairing without country delivery', async (t) => {
+  const f = await setup(t);
+  const started = await f.call('POST', '/api/pairings', { ...start, firmware_version: undefined });
+  assert.equal(f.state.calls.at(-1).body.country_protocol_version, undefined);
+  const confirmed = await f.call('POST', `/api/pairings/${started.body.pairing_id}/confirm`);
   assert.deepEqual(confirmed.body, { state: 'paired', device_id: 'dev_abc123', binding_generation: 1 });
-  assert.deepEqual((await f.call('GET', `/api/devices?serial_number=${SERIAL}`)).body, { state: 'yours', device_id: 'dev_abc123' });
+});
+
+test('a lost confirm response recovers the signed country by scoped BLE heartbeat only', async (t) => {
+  const f = await setup(t);
+  const path = await pair(f);
+  f.state.lose = /confirm$/;
+  await f.call('POST', `${path}/confirm`);
+  assert.deepEqual((await f.call('POST', `${path}/confirm`)).body,
+    { state: 'paired', device_id: 'dev_abc123', binding_generation: 1 });
+  f.state.country = { ...country, extra: 'other-material', document: { ...country.document, extra: 'other-material' } };
+  const response = await f.call('POST', countryPath, sync);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(response.body, { country_sync_result: 'accepted', country_config: country });
+  assert.equal(f.state.calls.at(-1).path, '/v1/devices/dev_abc123/heartbeat');
+  assert.deepEqual(f.state.calls.at(-1).body, { connection_type: ['ble'], firmware_version: '1.2.0',
+    country_sync: { protocol_version: 1, binding_generation: 1, expected_end_user_id: 'eu_xyz789', force: true } });
+  for (const state of [{ status: 'applied', country_alpha2: 'GB', country_revision: '5' },
+    { status: 'failed', attempted_revision: '5', result: 255 }, { status: 'missing' }]) {
+    const report = await f.call('POST', countryPath, { ...sync, force: false, state });
+    assert.deepEqual(report.body, { country_sync_result: 'accepted' });
+    assert.deepEqual(f.state.calls.at(-1).body.country_sync.state, state);
+  }
+  assert.equal(f.state.calls.filter((call) => call.path.endsWith('/bind')).length, 1);
+});
+
+test('a bad country package leaves pairing intact and a heartbeat alone never proves delivery', async (t) => {
+  const f = await setup(t);
+  f.state.country = { ...country, binding_generation: 2 };
+  assert.deepEqual((await f.call('POST', `${await pair(f)}/confirm`)).body,
+    { state: 'paired', device_id: 'dev_abc123', binding_generation: 1 });
+  for (const change of [{ binding_generation: 2 }, { expected_firmware_version: 'other' }, { country_revision: '0' },
+    { document: { ...country.document, data: 'opaque' } }, { document: undefined }]) {
+    f.state.country = { ...country, ...change };
+    assert.equal((await f.call('POST', countryPath, sync)).status, 502);
+  }
+  f.state.country = country;
+  for (const result of ['invalid', 'unavailable', 'stale_binding']) {
+    f.state.syncResult = result;
+    const response = await f.call('POST', countryPath, sync);
+    assert.ok(response.status >= 400);
+    assert.equal(response.body.country_config, undefined);
+  }
+});
+
+test('each Wi-Fi operation gets a fresh, scoped, uncached grant and passes no network details', async (t) => {
+  const f = await setup(t);
+  await f.call('POST', `${await pair(f)}/confirm`);
+  let count = 0;
+  for (const action of ['set', 'disconnect', 'list_saved', 'forget']) {
+    const input = { ...wifi, action, protocol_version: action === 'set' ? 2 : 3,
+      auth_nonce: (++count).toString(16).padStart(32, '0') };
+    const response = await f.call('POST', grantPath, input);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.body.format, `bota-wifi-config-v${input.protocol_version}`);
+    assert.equal(response.body.action, action);
+    assert.equal(response.body.auth_nonce, input.auth_nonce);
+    assert.equal(response.body.key_base64, Buffer.alloc(32, 3).toString('base64'));
+    assert.doesNotMatch(response.text, /other-material|eu_xyz789|sk_test_/);
+    assert.equal(f.state.calls.at(-1).path, '/v1/devices/dev_abc123/wifi-config/grant');
+    assert.deepEqual(f.state.calls.at(-1).body, { ...input, end_user_id: 'eu_xyz789' });
+  }
+  const stored = readFileSync(f.database, 'latin1') + readFileSync(`${f.database}-wal`, 'latin1');
+  assert.ok(!stored.includes(country.document.data) && !stored.includes(Buffer.alloc(32, 3).toString('base64')));
+});
+
+test('a mismatched, unusable or expired grant is never relayed or automatically retried', async (t) => {
+  const f = await setup(t);
+  await f.call('POST', `${await pair(f)}/confirm`);
+  for (const change of [{ serial_number: 'different' }, { binding_generation: 2 }, { auth_nonce: 'a'.repeat(32) },
+    { action: 'forget' }, { format: 'bota-wifi-config-v2' }, { envelope_base64: 'bad' }, { key_base64: '' },
+    { expires_at: new Date(0).toISOString() }, { request_id: '18446744073709551616' }]) {
+    f.state.grantChanges = change;
+    const response = await f.call('POST', grantPath, wifi);
+    assert.equal(response.status, 502);
+    assert.doesNotMatch(response.text, /key_base64|envelope_base64|other-material/);
+  }
+  f.state.calls.length = 0;
+  f.state.lose = /grant$/;
+  const lost = await f.call('POST', grantPath, wifi);
+  assert.equal(lost.status, 502);
+  assert.equal(lost.body.error.code, 'wifi_grant_unavailable');
+  assert.equal(f.state.calls.filter((call) => call.path.endsWith('/grant')).length, 1);
+});
+
+test('Wi-Fi and country requests reject invalid inputs and client-supplied authority', async (t) => {
+  const f = await setup(t);
+  for (const [path, input] of [[countryPath, sync], [grantPath, wifi]]) {
+    assert.equal((await f.call('POST', path, input, 'wrong')).status, 401);
+    for (const change of [{ binding_generation: 0 }, { binding_generation: '1' }, { end_user_id: 'eu_other' },
+      { password: 'test' }, { ssid: 'test' }, { expected_end_user_id: 'eu_other' }]) {
+      assert.equal((await f.call('POST', path, { ...input, ...change })).status, 400);
+    }
+  }
+  for (const change of [{ force: 'true' }, { firmware_version: '' }, { state: { status: 'missing', extra: true } },
+    { state: { status: 'applied', country_alpha2: 'GB', country_revision: 5 } },
+    { state: { status: 'failed', attempted_revision: '5', result: 0 } }]) {
+    assert.equal((await f.call('POST', countryPath, { ...sync, ...change })).status, 400);
+  }
+  for (const change of [{ protocol_version: 1 }, { auth_nonce: '0'.repeat(32) }, { action: 'other' }]) {
+    assert.equal((await f.call('POST', grantPath, { ...wifi, ...change })).status, 400);
+  }
+  assert.equal(f.state.calls.length, 0);
+});
+
+test('country and Wi-Fi operations require a current binding even for a previously paired device', async (t) => {
+  const f = await setup(t);
+  await f.call('POST', `${await pair(f)}/confirm`);
+  f.state.calls.length = 0;
+  for (const [path, input] of [[countryPath, sync], [grantPath, wifi]]) {
+    Object.assign(f.state.device, { status: 'bound', end_user_id: 'eu_xyz789' });
+    assert.equal((await f.call('POST', path, { ...input, binding_generation: 2 })).status, 409);
+    f.state.device.end_user_id = 'eu_other';
+    assert.equal((await f.call('POST', path, input)).status, 404);
+    Object.assign(f.state.device, { status: 'unbound', end_user_id: null });
+    assert.equal((await f.call('POST', path, input)).status, 404);
+  }
+  assert.ok(f.state.calls.every((call) => call.method === 'GET'));
 });
 
 test('the attempt ID, API key and credential never reach the app, the database or an error', async (t) => {
@@ -203,7 +452,9 @@ test('a grant needs an open pairing or an owned device, and unpairing allows a n
   assert.equal((await f.call('POST', `${path}/grant`, { nonce_d: 'short' })).status, 400);
   await f.call('POST', `${path}/confirm`);
   assert.equal((await f.call('POST', `${path}/grant`, { nonce_d: NONCE })).body.error.code, 'pairing_ended');
-  assert.equal((await f.call('POST', '/api/pairings', start)).body.error.code, 'already_yours');
+  const duplicate = await f.call('POST', '/api/pairings', start);
+  assert.equal(duplicate.body.error.code, 'already_yours');
+  assert.doesNotMatch(duplicate.body.error.message, /unpair/i);
   assert.equal((await f.call('POST', '/api/devices/dev_abc123/grant', { nonce_d: NONCE })).status, 200);
   assert.deepEqual((await f.call('POST', '/api/devices/dev_abc123/unpair')).body, { state: 'unpaired' });
   assert.equal((await f.call('POST', `${await pair(f)}/confirm`)).body.binding_generation, 2);

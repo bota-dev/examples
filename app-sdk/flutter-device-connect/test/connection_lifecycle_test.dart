@@ -170,6 +170,85 @@ void main() {
     expect(find.text('Verified serial: EXAMPLE123'), findsNothing);
   });
 
+  testWidgets(
+    'Wi-Fi requires the verified device and explicit country confirmation before scanning',
+    (tester) async {
+      final platform = await _prepare(tester);
+      expect(find.text('Read Wi-Fi status'), findsNothing);
+      await _connect(tester, platform);
+      await tester.tap(find.text('Read Wi-Fi status'));
+      await tester.pumpAndSettle();
+      expect(platform.wifiReads, [_connected]);
+      expect(find.textContaining('Wi-Fi connected'), findsOneWidget);
+      expect(platform.wifiScans, isEmpty);
+      final scan = find.widgetWithText(FilledButton, 'Scan Wi-Fi networks');
+      expect(tester.widget<FilledButton>(scan).onPressed, isNull);
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      await tester.tap(scan);
+      await tester.pump();
+      platform.wifiResult.complete(
+        BotaWifiScanResult(
+          networks: const [
+            BotaWifiNetwork(
+              ssid: 'Test network',
+              quality: 88,
+              isCurrent: true,
+              isOpen: false,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(platform.wifiScans, [_connected]);
+      expect(find.textContaining('Test network'), findsOneWidget);
+      await tester.tap(find.text('Disconnect'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Test network'), findsNothing);
+      expect(find.text('Read Wi-Fi status'), findsNothing);
+      platform.connectResult = Completer<BotaConnectedDevice>();
+      await _connect(tester, platform);
+      expect(tester.widget<FilledButton>(scan).onPressed, isNull);
+    },
+  );
+
+  testWidgets('an optional panel lives only on a verified connection', (
+    tester,
+  ) async {
+    final platform = await _prepare(
+      tester,
+      wifiPanel: (_, device, enabled) =>
+          Text('Setup ${device.serialNumber} ${enabled ? 'ready' : 'busy'}'),
+    );
+    expect(find.textContaining('Setup EXAMPLE123'), findsNothing);
+    await _connect(tester, platform);
+    expect(find.text('Setup EXAMPLE123 ready'), findsOneWidget);
+    expect(find.byType(Checkbox), findsNothing);
+    platform.connection.add(null);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Setup EXAMPLE123'), findsNothing);
+  });
+
+  testWidgets('a late Wi-Fi scan cannot replace the disconnection notice', (
+    tester,
+  ) async {
+    final platform = await _prepare(tester);
+    await _connect(tester, platform);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scan Wi-Fi networks'));
+    await tester.pump();
+    platform.connection.add(null);
+    await tester.pump();
+    platform.wifiResult.complete(BotaWifiScanResult(networks: const []));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Disconnected. Restore Bluetooth and reconnect.'),
+      findsOneWidget,
+    );
+    expect(find.text('Scan Wi-Fi networks'), findsNothing);
+  });
+
   for (final duringConnect in [true, false]) {
     testWidgets(
       'late ${duringConnect ? 'connect' : 'status'} failure preserves connection loss',
@@ -424,6 +503,7 @@ void main() {
 Future<_FakePlatform> _prepare(
   WidgetTester tester, {
   void Function(Future<void>)? onCleanup,
+  Widget Function(BotaDeviceClient, BotaConnectedDevice, bool)? wifiPanel,
 }) async {
   tester.view.physicalSize = const Size(1000, 1600);
   tester.view.devicePixelRatio = 1;
@@ -435,6 +515,7 @@ Future<_FakePlatform> _prepare(
       home: ConnectPage(
         client: BotaDeviceClient.forTesting(platform),
         onCleanup: onCleanup,
+        wifiPanel: wifiPanel,
       ),
     ),
   );
@@ -505,6 +586,9 @@ class _FakePlatform implements BotaPlatform {
       );
   var connectResult = Completer<BotaConnectedDevice>();
   final statusResult = Completer<BotaDeviceStatus>();
+  final wifiResult = Completer<BotaWifiScanResult>();
+  final wifiReads = <BotaConnectedDevice>[];
+  final wifiScans = <BotaConnectedDevice>[];
   final serials = <String?>[];
 
   @override
@@ -539,6 +623,24 @@ class _FakePlatform implements BotaPlatform {
   }) {
     serials.add(serialNumber);
     return connectResult.future;
+  }
+
+  @override
+  Future<void> disconnect() async {}
+
+  @override
+  Future<BotaWifiStatus> readWifiStatus(BotaConnectedDevice device) async {
+    wifiReads.add(device);
+    return const BotaWifiStatus(
+      state: BotaWifiState.connected,
+      ssid: 'Test network',
+    );
+  }
+
+  @override
+  Future<BotaWifiScanResult> scanWifi(BotaConnectedDevice device) {
+    wifiScans.add(device);
+    return wifiResult.future;
   }
 
   @override

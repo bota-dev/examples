@@ -1,7 +1,21 @@
 # Bota examples
 
 Working code for apps that use the [Bota API](https://docs.bota.dev) and the Bota App
-SDK. Run an example, then copy what you need.
+SDK. [Browse all examples](#example-catalog).
+
+## Mobile SDK
+
+Choose your language once. Each guide covers device setup, Wi-Fi, recordings,
+firmware and diagnostics. Start with the connection sample or jump to a task.
+Under **Local Wi-Fi transfer**, keep Bluetooth connected for marked recordings.
+For an eligible ordinary recording, follow the offline handover, upload
+recovery and device confirmation steps. Check the source preview requirements
+in your guide.
+
+- [**Kotlin**](app-sdk/android-device-connect/SCENARIOS.md) · Android
+- [**Swift**](app-sdk/apple-device-connect/SCENARIOS.md) · iOS and macOS
+- [**Dart**](app-sdk/flutter-device-connect/SCENARIOS.md) · Flutter
+- [**TypeScript**](app-sdk/react-native-device-connect/SCENARIOS.md) · React Native
 
 ## Which one should I start with?
 
@@ -9,9 +23,10 @@ SDK. Run an example, then copy what you need.
 | --- | --- |
 | Upload an audio file and get a transcript | [Node.js](api/upload-and-transcribe-node/README.md) or [Python](api/upload-and-transcribe-python/README.md) |
 | See a complete recording app | [Web app](end-to-end/web-reference/README.md); it has a demo mode that needs no key |
-| Connect my app to a Bota device | [Web](app-sdk/web-device-connect/README.md), [React Native](app-sdk/react-native-device-connect/README.md), [Flutter](app-sdk/flutter-device-connect/README.md), [Android](app-sdk/android-device-connect/README.md), [iOS and macOS](app-sdk/apple-device-connect/README.md) |
+| Connect my app to a Bota device | [Mobile SDK](#mobile-sdk), [Web](app-sdk/web-device-connect/README.md) or [Electron](app-sdk/electron-device-connect/README.md) |
 | Pair a device with a user | [Phone app and backend](end-to-end/device-binding/README.md) |
 | Start and stop a recording from a web page or an Apple Watch | [Recording control](end-to-end/recording-control/README.md) |
+| Set up Wi-Fi and deliver the signed project country | [Choose your language](#mobile-sdk) or [run the pairing app and server](end-to-end/device-binding/README.md#wi-fi-setup) |
 | Get an event when a transcript is ready | [Node.js](api/webhook-receiver-node/README.md) or [Python](api/webhook-receiver-python/README.md) |
 
 Each folder has its own guide and installs on its own. Exceptions: the
@@ -45,7 +60,7 @@ Using an AI coding tool? Give it this [guide](docs/using-examples-with-ai.md).
 | [Integrated Recordings sample](end-to-end/recordings/README.md) | Bota Recordings: shared backend plus React Native, Flutter, Android and Apple apps for a user's recordings |
 | [Bota Recordings web sample](end-to-end/web-reference/README.md) | Bota Recordings in the browser: import, play, read the transcript and summary, ask questions |
 | [Mobile recording apps](end-to-end/react-native-recording-sync/README.md) | Backend and setup for the mobile recording apps, including encrypted sync from a device on Android |
-| [Bind a device to a user](end-to-end/device-binding/README.md) | Pair a device with a user, and unpair it: phone app and backend |
+| [Bind a device to a user](end-to-end/device-binding/README.md) | Pair, apply the signed project country, set up Wi-Fi and unpair from a phone |
 | [Start and stop a recording remotely](end-to-end/recording-control/README.md) | Start and stop a recording from a web page or an Apple Watch, through your backend |
 
 ### Connect to a device
@@ -54,10 +69,10 @@ Using an AI coding tool? Give it this [guide](docs/using-examples-with-ai.md).
 | --- | --- |
 | [Web connect](app-sdk/web-device-connect/README.md) | Find a device from Chrome or Edge, check its serial number and read its status |
 | [Electron connect](app-sdk/electron-device-connect/README.md) | The same in a desktop app for Windows, macOS and Linux |
-| [React Native connect](app-sdk/react-native-device-connect/README.md) | The same in React Native for Android and iOS |
-| [Flutter connect](app-sdk/flutter-device-connect/README.md) | The same in Flutter for Android and iOS |
-| [Android connect](app-sdk/android-device-connect/README.md) | The same in Kotlin for Android |
-| [Apple connect](app-sdk/apple-device-connect/README.md) | The same in SwiftUI for iOS and macOS |
+| [React Native connect](app-sdk/react-native-device-connect/README.md) | Connect a device and explore binding, Wi-Fi, recordings and maintenance in TypeScript |
+| [Flutter connect](app-sdk/flutter-device-connect/README.md) | Connect a device and explore binding, Wi-Fi, recordings and maintenance in Dart |
+| [Android connect](app-sdk/android-device-connect/README.md) | Connect a device and explore binding, Wi-Fi, recordings and maintenance in Kotlin |
+| [Apple connect](app-sdk/apple-device-connect/README.md) | Connect a device and explore binding, Wi-Fi, recordings and maintenance in Swift |
 | [Android recording catalog](app-sdk/android-recording-catalog/README.md) | List the recordings stored on a device, in Kotlin |
 | [Apple recording catalog](app-sdk/apple-recording-catalog/README.md) | List the recordings stored on a device, in SwiftUI |
 
@@ -185,7 +200,8 @@ an old beta, so install the version that the example names.
 
 | Example | App SDK 2.0.0 |
 | --- | --- |
-| Flutter: [connect](app-sdk/flutter-device-connect/README.md) and [recording app](end-to-end/recordings/clients/flutter/README.md) | beta.21, the newest on pub.dev |
+| [Pairing and Wi-Fi](end-to-end/device-binding/README.md) and the [React Native](app-sdk/react-native-device-connect/README.md), [Flutter](app-sdk/flutter-device-connect/README.md), [Android](app-sdk/android-device-connect/README.md) and [Apple](app-sdk/apple-device-connect/README.md) connect examples | beta.28 |
+| [Flutter recording app](end-to-end/recordings/clients/flutter/README.md) | beta.21 |
 | All other device examples | beta.27 |
 
 The [Android](end-to-end/recordings/clients/android-kotlin/README.md) and

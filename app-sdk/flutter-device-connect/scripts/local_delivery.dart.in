@@ -1,0 +1,140 @@
+// Source preview only. One owner and one writer per capture. Use a private,
+// non-backed-up application directory scoped to project, login and capture.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:bota_app_sdk/bota_app_sdk.dart';
+
+import 'connection.dart';
+
+/// This file is an index. The native SDK owns transfer evidence and receipts.
+/// isCurrent tracks the authenticated account and capture independently of BLE.
+/// verifyOwner must check this exact operation and generation with your service.
+final class LocalDelivery {
+  LocalDelivery(this.index, this.isCurrent, this.verifyOwner);
+  final File index;
+  final bool Function() isCurrent;
+  final Future<void> Function(BotaLocalWifiDelivery key) verifyOwner;
+
+  void _check() {
+    if (!isCurrent()) throw StateError('Delivery owner changed');
+  }
+
+  Future<void> _save(BotaLocalWifiDelivery key, String phase) async {
+    _check();
+    final next = File('${index.path}.next');
+    await next.writeAsString(
+      jsonEncode({
+        'device': key.deviceId,
+        'serial': key.serialNumber,
+        'generation': key.bindingGeneration,
+        'operation': key.operationId,
+        'phase': phase,
+      }),
+      flush: true,
+    );
+    _check();
+    await next.rename(index.path);
+    _check();
+  }
+
+  Future<BotaLocalWifiDelivery> _read({bool confirming = false}) async {
+    _check();
+    final data = jsonDecode(await index.readAsString()) as Map<String, dynamic>;
+    _check();
+    if (data['phase'] == 'confirmed' ||
+        (confirming && data['phase'] != 'pendingConfirmation')) {
+      throw StateError('Check the last delivery outcome');
+    }
+    final key = BotaLocalWifiDelivery(
+      deviceId: data['device'] as String,
+      serialNumber: data['serial'] as String,
+      bindingGeneration: data['generation'] as int,
+      operationId: data['operation'] as String,
+    );
+    await verifyOwner(key);
+    _check();
+    return key;
+  }
+
+  /// Reserve before native dispatch. Stop auto reconnect before BLE release.
+  Future<BotaDeliveryStatus> start(
+    BoundTarget bound,
+    BotaEncryptedUploadV2Recording row,
+    String operationId,
+    AutoReconnect reconnect,
+    void Function(BotaHandoverState) onState,
+  ) async {
+    _check();
+    if (row.markersRequired) {
+      throw StateError('Use local Wi-Fi with BLE retained');
+    }
+    if (await index.exists()) {
+      throw StateError('Reconcile the existing operation');
+    }
+    final target = bound.target;
+    await reconnect.stop();
+    await bound.prepare('handover-${row.uuid}-${row.generation}', operationId);
+    final key = BotaLocalWifiDelivery(
+      deviceId: bound.deviceId,
+      serialNumber: target.device.serialNumber,
+      bindingGeneration: bound.generation,
+      operationId: operationId,
+    );
+    _check();
+    await index.create(exclusive: true);
+    await _save(key, 'reserved');
+    await requireIdle(target);
+    _check();
+    target.check();
+    final status = await target.client.recordings.startLocalWifiHandover(
+      target.device,
+      row,
+      key,
+      onState: (state) {
+        if (isCurrent()) onState(state);
+      },
+    );
+    // The SDK releases Bluetooth after takeover. Do not check the old link.
+    await _save(key, status.name);
+    return status;
+  }
+
+  /// One attempt on a cloud-capable network. No connected device required.
+  /// Only an explicit user retry should set wake.
+  Future<BotaDeliveryStatus> resume(
+    BotaDeviceClient client, {
+    bool wake = false,
+  }) async {
+    final key = await _read();
+    final status = await client.recordings.resumeLocalWifiDelivery(
+      key,
+      wake: wake,
+    );
+    await _save(key, status.name);
+    return status;
+  }
+
+  /// After publication, use a new verified connection to the original device.
+  Future<BotaDeliveryStatus> confirm(BoundTarget bound) async {
+    final key = await _read(confirming: true);
+    final target = bound.target;
+    if (bound.deviceId != key.deviceId ||
+        bound.generation != key.bindingGeneration ||
+        target.device.serialNumber != key.serialNumber) {
+      throw StateError('Recheck the original binding');
+    }
+    await bound.verify();
+    await requireIdle(target);
+    await _save(key, 'confirming');
+    target.check();
+    final status = await target.client.recordings.confirmLocalWifiDelivery(
+      target.device,
+      key,
+    );
+    _check();
+    target.check();
+    await _save(key, status.name);
+    return status;
+  }
+}
