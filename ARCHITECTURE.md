@@ -1,7 +1,7 @@
 # Architecture
 
-These examples teach the public Bota API and App SDK. Everything needed to run them is in
-this repository or in public packages.
+These examples teach the public Bota API and App SDK. Default builds use public packages.
+Optional Wi-Fi previews require a matching local SDK checkout.
 
 ```text
 phone app or web page ── your sign-in ──► your backend ── API key ──► Bota API
@@ -22,14 +22,27 @@ phone app or web page ── your sign-in ──► your backend ── API key 
 | Folder | What is in it |
 | --- | --- |
 | `api/` | One API task per folder, in Node.js or Python. Each installs on its own. |
-| `app-sdk/` | One device task per folder for web, React Native, Flutter, Android and Apple. No backend needed. |
-| `end-to-end/device-binding/` | Phone app and backend that pair a device with a user. |
+| `app-sdk/` | Connection demos and [mobile scenarios](README.md#mobile-sdk) by language. The default connection screens run without a backend. |
+| `end-to-end/device-binding/` | Phone app and backend for pairing, signed project country delivery and secure Wi-Fi setup. |
 | `end-to-end/recording-control/` | Backend, web page and Apple Watch app that start and stop a recording. |
 | `end-to-end/recordings/` | Shared backend features and the mobile recording apps. |
 | `end-to-end/web-reference/` | Web recording app and its server. |
 | `end-to-end/react-native-recording-sync/` | Mobile backend for the recording apps. |
 | `apps/` | Retired example. It stays until the device binding example has passed its test with a real device. |
 | `vendor/` | Patched build tools. See [Dependency security](DEPENDENCY_SECURITY.md). |
+
+## Mobile scenarios
+
+Each mobile connection folder keeps its existing build, source, tests and a
+`SCENARIOS.md` guide. The homepage links to each language once. Inside a guide,
+a task index links to local headings. Links to the other languages belong in
+the appendix. The `scenario_reference` field in [examples.json](examples.json) locates each
+guide. Keep the language links and any capability limits in sync with the source.
+
+The guides link to the [binding flow](end-to-end/device-binding/README.md) for the
+server contract and to the app that implements a complete flow when available.
+A host integrating individual functions owns sign-in, authorization, user consent
+and durable recovery. The SDK owns Bluetooth, transfer and receipt handling.
 
 ## Recording apps
 

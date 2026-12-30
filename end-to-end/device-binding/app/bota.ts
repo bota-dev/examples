@@ -1,4 +1,4 @@
-import { createBotaReactNativeJsRuntime, createSecureBlePlxPort, type BleBondingBridge } from '@bota.dev/react-native-app-sdk/runtime';
+import * as Runtime from '@bota.dev/react-native-app-sdk/runtime';
 import { getRandomBytes } from 'expo-crypto';
 import { PermissionsAndroid, Platform, TurboModuleRegistry, type TurboModule } from 'react-native';
 import { BleManager } from 'react-native-ble-plx';
@@ -9,13 +9,13 @@ export function createBota() {
   const lifetime = new AbortController();
   // Binding needs no saved SDK state. Use durable storage before you add recording sync.
   const memory = new Map<string, any>();
-  const { client } = createBotaReactNativeJsRuntime({
+  const { client } = Runtime.createBotaReactNativeJsRuntime({
     apiVersion: 1,
     platform: Platform.OS,
     signal: lifetime.signal,
-    ble: createSecureBlePlxPort(bluetooth, {
+    ble: Runtime.createSecureBlePlxPort(bluetooth, {
       platform: Platform.OS,
-      bonding: TurboModuleRegistry.get<TurboModule & BleBondingBridge>('BotaBleSecurity'),
+      bonding: TurboModuleRegistry.get<TurboModule & Runtime.BleBondingBridge>('BotaBleSecurity'),
     }),
     persistence: {
       namespace: 'device-binding-example',
@@ -27,6 +27,7 @@ export function createBota() {
   });
   return {
     client,
+    setupSession: Reflect.get(Runtime, 'createWiFiSetupSession'),
     async destroy() {
       lifetime.abort();
       await client.destroy();

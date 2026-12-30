@@ -1,11 +1,34 @@
 import BotaAppSDK
 import Foundation
-import XCTest
+import Testing
 @testable import BotaConnect
 
 @MainActor
-final class ConnectModelTests: XCTestCase {
-    func testEmptySerialRefusesAndExactTrimmedSerialReachesSDK() async {
+struct ConnectModelTests {
+    #if BOTA_LOCAL_WIFI
+    @Test func localPreviewClearsSensitiveInputsOnConnectionLoss() async {
+        let device = SyntheticDevice()
+        let model = ConnectModel(actions: device.actions)
+        model.setActive(true)
+        await model.waitForLifecycle()
+        await device.waitForObserver()
+        model.connect(candidate, serial: "CUSTOMER-SUPPLIED-SERIAL")
+        await model.waitForOperation()
+        model.preview.token = "example"
+        model.preview.ssid = "example"
+        model.preview.password = "example"
+        await device.emit(nil)
+        await waitUntil { model.connected == nil }
+        #expect(model.preview.token.isEmpty)
+        #expect(model.preview.ssid.isEmpty)
+        #expect(model.preview.password.isEmpty)
+        #expect(model.preview.session == nil)
+        model.setActive(false)
+        await model.waitForLifecycle()
+    }
+    #endif
+
+    @Test func testEmptySerialRefusesAndExactTrimmedSerialReachesSDK() async {
         let device = SyntheticDevice()
         let model = ConnectModel(actions: device.actions)
         model.setActive(true)
@@ -13,33 +36,33 @@ final class ConnectModelTests: XCTestCase {
         await device.waitForObserver()
         model.connect(candidate, serial: "   ")
         let emptyCalls = await device.serials
-        XCTAssertTrue(emptyCalls.isEmpty)
+        #expect(emptyCalls.isEmpty)
         model.connect(candidate, serial: "  CUSTOMER-SUPPLIED-SERIAL \n")
         await model.waitForOperation()
         let serials = await device.serials
-        XCTAssertEqual(serials, ["CUSTOMER-SUPPLIED-SERIAL"])
-        XCTAssertEqual(model.connected?.serialNumber, "CUSTOMER-SUPPLIED-SERIAL")
+        #expect(serials == ["CUSTOMER-SUPPLIED-SERIAL"])
+        #expect(model.connected?.serialNumber == "CUSTOMER-SUPPLIED-SERIAL")
         model.setActive(false)
         await model.waitForLifecycle()
     }
 
-    func testInitializationDenialCannotAdmitScan() async {
+    @Test func testInitializationDenialCannotAdmitScan() async {
         let device = SyntheticDevice(failConfigure: true)
         let model = ConnectModel(actions: device.actions)
         model.setActive(true)
         await model.waitForLifecycle()
         model.scan()
         let events = await device.events
-        XCTAssertFalse(model.ready)
-        XCTAssertFalse(events.contains("scan"))
-        XCTAssertTrue(model.message.contains("permission"))
+        #expect(!model.ready)
+        #expect(!events.contains("scan"))
+        #expect(model.message.contains("permission"))
         model.setActive(false)
         await model.waitForLifecycle()
         let stoppedEvents = await device.events
-        XCTAssertEqual(stoppedEvents.last, "destroy")
+        #expect(stoppedEvents.last == "destroy")
     }
 
-    func testLateStatusCannotRestoreContentAfterObservedLoss() async {
+    @Test func testLateStatusCannotRestoreContentAfterObservedLoss() async {
         let gate = AsyncGate()
         let device = SyntheticDevice(statusGate: gate)
         let model = ConnectModel(actions: device.actions)
@@ -54,13 +77,68 @@ final class ConnectModelTests: XCTestCase {
         await waitUntil { model.connected == nil }
         await gate.release()
         await model.waitForOperation()
-        XCTAssertNil(model.status)
-        XCTAssertNil(model.connected)
+        #expect(model.status == nil)
+        #expect(model.connected == nil)
         model.setActive(false)
         await model.waitForLifecycle()
     }
 
-    func testForegroundWaitsForPreviousDestruction() async {
+    @Test func testWiFiScanRequiresExplicitCountryConfirmationAndFreshPairing() async {
+        let device = SyntheticDevice()
+        let model = ConnectModel(actions: device.actions)
+        model.setActive(true)
+        await model.waitForLifecycle()
+        await device.waitForObserver()
+        model.connect(candidate, serial: "CUSTOMER-SUPPLIED-SERIAL")
+        await model.waitForOperation()
+        model.readWiFi()
+        await model.waitForOperation()
+        #expect(model.wifi?.contains("connected") == true)
+        #expect(!model.countryApplied)
+        model.scanWiFi()
+        await model.waitForOperation()
+        let before = await device.events
+        #expect(!before.contains("Wi-Fi scan"))
+        model.countryApplied = true
+        model.scanWiFi()
+        await model.waitForOperation()
+        let events = await device.events
+        #expect(events.suffix(2) == ["pairing read", "Wi-Fi scan"])
+        #expect(model.wifi == "Networks found by the device: 1")
+        model.disconnect(forSetup: true)
+        await model.waitForOperation()
+        #expect(!model.countryApplied)
+        #expect(model.wifi == nil)
+        #expect(model.message.contains("Swift source preview"))
+        model.setActive(false)
+        await model.waitForLifecycle()
+    }
+
+    @Test func testDisconnectDuringPairingReadPreventsScan() async {
+        let gate = AsyncGate()
+        let device = SyntheticDevice(statusGate: gate)
+        let model = ConnectModel(actions: device.actions)
+        model.setActive(true)
+        await model.waitForLifecycle()
+        await device.waitForObserver()
+        model.connect(candidate, serial: "CUSTOMER-SUPPLIED-SERIAL")
+        await model.waitForOperation()
+        model.countryApplied = true
+        model.scanWiFi()
+        await gate.waitUntilEntered()
+        await device.emit(nil)
+        await waitUntil { model.connected == nil }
+        await gate.release()
+        await model.waitForOperation()
+        let events = await device.events
+        #expect(!events.contains("Wi-Fi scan"))
+        #expect(model.wifi == nil)
+        #expect(!model.countryApplied)
+        model.setActive(false)
+        await model.waitForLifecycle()
+    }
+
+    @Test func testForegroundWaitsForPreviousDestruction() async {
         let gate = AsyncGate()
         let device = SyntheticDevice(destroyGate: gate)
         let model = ConnectModel(actions: device.actions)
@@ -71,18 +149,18 @@ final class ConnectModelTests: XCTestCase {
         await gate.waitUntilEntered()
         model.setActive(true)
         let before = await device.events.filter { $0 == "configure" }.count
-        XCTAssertEqual(before, 1)
-        XCTAssertFalse(model.ready)
+        #expect(before == 1)
+        #expect(!model.ready)
         await gate.release()
         await model.waitForLifecycle()
         let events = await device.events
-        XCTAssertEqual(events.filter { $0 == "configure" }.count, 2)
-        XCTAssertLessThan(events.firstIndex(of: "destroy")!, events.lastIndex(of: "configure")!)
+        #expect(events.filter { $0 == "configure" }.count == 2)
+        #expect(events.firstIndex(of: "destroy")! < events.lastIndex(of: "configure")!)
         model.setActive(false)
         await model.waitForLifecycle()
     }
 
-    func testObservationEndRetiresLateStatusAndFurtherAdmission() async {
+    @Test func testObservationEndRetiresLateStatusAndFurtherAdmission() async {
         let gate = AsyncGate()
         let device = SyntheticDevice(statusGate: gate)
         let model = ConnectModel(actions: device.actions)
@@ -97,16 +175,16 @@ final class ConnectModelTests: XCTestCase {
         await waitUntil { !model.ready }
         await gate.release()
         await model.waitForOperation()
-        XCTAssertNil(model.connected)
-        XCTAssertNil(model.status)
+        #expect(model.connected == nil)
+        #expect(model.status == nil)
         model.scan()
         let events = await device.events
-        XCTAssertFalse(events.contains("scan"))
+        #expect(!events.contains("scan"))
         model.setActive(false)
         await model.waitForLifecycle()
     }
 
-    func testFailedDisconnectBlocksReplacementAfterForeground() async {
+    @Test func testFailedDisconnectBlocksReplacementAfterForeground() async {
         let device = SyntheticDevice(failDisconnect: true)
         let model = ConnectModel(actions: device.actions)
         model.setActive(true)
@@ -116,16 +194,16 @@ final class ConnectModelTests: XCTestCase {
         await model.waitForOperation()
         model.disconnect()
         await model.waitForOperation()
-        XCTAssertNil(model.connected)
-        XCTAssertFalse(model.ready)
+        #expect(model.connected == nil)
+        #expect(!model.ready)
         model.setActive(false)
         await model.waitForLifecycle()
         model.setActive(true)
         await model.waitForLifecycle()
         let events = await device.events
-        XCTAssertEqual(events.filter { $0 == "configure" }.count, 1)
-        XCTAssertFalse(model.ready)
-        XCTAssertTrue(model.message.contains("cleanup failed"))
+        #expect(events.filter { $0 == "configure" }.count == 1)
+        #expect(!model.ready)
+        #expect(model.message.contains("cleanup failed"))
     }
 
     private var candidate: DiscoveredDevice { .init(id: "synthetic-peripheral", rssi: -50) }
@@ -135,7 +213,7 @@ final class ConnectModelTests: XCTestCase {
             if condition() { return }
             await Task.yield()
         }
-        XCTFail("Expected a queued synthetic connection update")
+        Issue.record("Expected a queued synthetic connection update")
     }
 }
 
@@ -180,6 +258,13 @@ private actor SyntheticDevice {
             scan: { await self.scan() },
             connect: { await self.connect($0, $1) },
             readStatus: { await self.readStatus() },
+            paired: { _ in await self.readPairing() },
+            wifiStatus: { _ in .init(status: .connected) },
+            wifiScan: { _ in
+                await self.record("Wi-Fi scan")
+                return .init(networks: [.init(ssid: "Test network", quality: 80, isCurrent: false, isOpen: false)],
+                             currentSSID: nil)
+            },
             updates: { await self.updates() },
             cancel: { await self.record("cancel") },
             disconnect: { try await self.disconnect() },
@@ -202,6 +287,11 @@ private actor SyntheticDevice {
     func readStatus() async -> DeviceStatus {
         await statusGate?.pause()
         return .init(batteryLevel: 80, storageTotalMb: 1, storageUsedMb: 0, state: .known(.idle), pendingRecordings: 0, lastTimeSyncAt: nil, flags: .init(charging: false, lowBattery: false, storageFull: false, wifiConnected: false, lteConnected: false, syncActive: false), timestamp: 0, lteStatus: .unknown(0))
+    }
+    func readPairing() async -> Bool {
+        events.append("pairing read")
+        await statusGate?.pause()
+        return true
     }
     func updates() -> AsyncStream<ConnectedDevice?> {
         let pair = AsyncStream<ConnectedDevice?>.makeStream()

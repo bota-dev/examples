@@ -21,10 +21,10 @@ packages:
     dependency: "direct main"
     description:
       name: bota_app_sdk
-      sha256: "ccc7b177b3e643df9b10c246f0d315ffee3fc2724bcb2e3a0271c25b286cbf0b"
+      sha256: "9fc3611d4219f5318905f34412104c6f0bf260f15883fb0fd60834894cfaad62"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0-beta.21"
+    version: "2.0.0-beta.28"
   characters:
     dependency: transitive
     description:

@@ -1,0 +1,148 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'main.dart' show ConnectPage;
+import 'sdk_console.dart' show WifiSetupPanel;
+
+void main() => runApp(const MaterialApp(home: Preview()));
+
+class Preview extends StatefulWidget {
+  const Preview({super.key});
+  @override
+  State<Preview> createState() => _PreviewState();
+}
+
+class _PreviewState extends State<Preview> {
+  final address = TextEditingController();
+  final token = TextEditingController();
+  String? error;
+
+  @override
+  void dispose() {
+    address.dispose();
+    token.dispose();
+    super.dispose();
+  }
+
+  Future<void> start() async {
+    final origin = Uri.tryParse(address.text.trim());
+    final appToken = token.text.trim();
+    if (origin == null ||
+        origin.scheme != 'https' ||
+        origin.host.isEmpty ||
+        origin.userInfo.isNotEmpty ||
+        origin.hasQuery ||
+        origin.hasFragment ||
+        (origin.path.isNotEmpty && origin.path != '/') ||
+        appToken.isEmpty) {
+      setState(() => error = 'Enter your HTTPS backend origin and app token.');
+      return;
+    }
+    token.clear();
+    Future<Map<String, dynamic>> send(
+      HttpClient http,
+      String path,
+      Map<String, dynamic>? body,
+    ) async {
+      final target = origin.resolve(path);
+      if (target.origin != origin.origin ||
+          !target.path.startsWith('/api/devices')) {
+        throw StateError('Unexpected backend route');
+      }
+      final req = await http.openUrl(body == null ? 'GET' : 'POST', target);
+      req.followRedirects = false;
+      req.persistentConnection = false;
+      req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $appToken');
+      req.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
+      if (body != null) {
+        req.headers.contentType = ContentType.json;
+        req.add(utf8.encode(jsonEncode(body)));
+      }
+      final response = await req.close();
+      final text = await utf8.decoder.bind(response).join();
+      final code = switch (response.statusCode) {
+        401 => 'unauthorized',
+        403 => 'forbidden',
+        404 => 'not_found',
+        409 => 'stale_binding',
+        _ => null,
+      };
+      if (code != null) {
+        try {
+          final value = jsonDecode(text);
+          if (value is Map<String, dynamic> &&
+              value['error'] is Map &&
+              value['error']['code'] == code) {
+            return value;
+          }
+        } on FormatException {
+          // Some gateways return a plain HTTP rejection without JSON.
+        }
+        return {
+          'error': {'code': code},
+        };
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw const HttpException('Backend unavailable');
+      }
+      return jsonDecode(text) as Map<String, dynamic>;
+    }
+
+    Future<Map<String, dynamic>> request(
+      String path,
+      Map<String, dynamic>? body,
+    ) async {
+      final http = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 10);
+      try {
+        return await send(
+          http,
+          path,
+          body,
+        ).timeout(const Duration(seconds: 15));
+      } finally {
+        http.close(force: true);
+      }
+    }
+
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => ConnectPage(
+          wifiPanel: (client, device, enabled) => WifiSetupPanel(
+            client: client,
+            device: device,
+            enabled: enabled,
+            request: request,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Local Wi-Fi preview')),
+    body: ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const Text(
+          'Use an already paired device and your app backend. Keep project API keys on the server.',
+        ),
+        TextField(
+          controller: address,
+          decoration: const InputDecoration(labelText: 'HTTPS backend origin'),
+        ),
+        TextField(
+          controller: token,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: const InputDecoration(labelText: 'App token'),
+        ),
+        if (error != null) Text(error!),
+        FilledButton(onPressed: start, child: const Text('Continue')),
+      ],
+    ),
+  );
+}

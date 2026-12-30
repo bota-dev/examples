@@ -70,12 +70,12 @@ export async function pair<C extends Connected>(devices: Devices<never, C>, back
     await backend.abort(started.pairing_id).catch(() => {});
     throw error;
   }
-  await finishPairing(backend, started.pairing_id, wait);
+  return finishPairing(backend, started.pairing_id, wait);
 }
 
 /** Never cancel here: the backend may already have confirmed the pairing. */
 export async function finishPairing(backend: Backend, pairingId: string, wait = pause) {
-  try { await repeat(() => backend.confirm(pairingId), wait); }
+  try { return await repeat(() => backend.confirm(pairingId), wait); }
   catch (error) { throw isUnknown(error) ? new ConfirmPendingError(pairingId) : error; }
 }
 

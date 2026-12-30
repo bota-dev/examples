@@ -29,6 +29,7 @@ I have <no device / a Bota device and a phone>.
 | Transcripts and summaries | [processing.mjs](../end-to-end/recordings/backend/features/processing.mjs) |
 | Ask about a recording | [ask.mjs](../end-to-end/recordings/backend/features/ask.mjs) |
 | Receive events | [Node.js](../api/webhook-receiver-node/README.md), [Python](../api/webhook-receiver-python/README.md) |
+| Mobile SDK | [Choose your language](../README.md#mobile-sdk) and open the task in that guide. Check the SDK version and capability notes in the linked guide. |
 | Connect to a device | the `app-sdk` folder for your platform, see the [catalog](../README.md#connect-to-a-device) |
 | Pair a device with a user | [device-binding](../end-to-end/device-binding/README.md) |
 | Copy recordings from a device (React Native, Android) | [DeviceSync.tsx](../end-to-end/recordings/clients/react-native/DeviceSync.tsx) and its [setup](../end-to-end/react-native-recording-sync/README.md) |

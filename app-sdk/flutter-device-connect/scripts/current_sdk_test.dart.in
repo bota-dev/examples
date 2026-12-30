@@ -1,0 +1,428 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:bota_app_sdk/bota_app_sdk.dart';
+import 'package:bota_connect/preview.dart' show Preview;
+import 'package:bota_connect/scenarios/administration.dart';
+import 'package:bota_connect/scenarios/binding.dart';
+import 'package:bota_connect/scenarios/connection.dart';
+import 'package:bota_connect/scenarios/current_sdk.dart';
+import 'package:bota_connect/scenarios/local_delivery.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'scenarios_test.dart' show FakePlatform, device;
+
+void main() {
+  late PreviewPlatform host;
+  late DeviceTarget target;
+  late BoundTarget bound;
+  final pairing = Pairing();
+  const attempt = '00000000-0000-4000-8000-000000000001';
+  Future<Map<String, dynamic>> request(
+    String method,
+    String path,
+    Map<String, Object>? body,
+  ) async {
+    host.calls.add(path);
+    return switch (path) {
+      '/api/devices?serial_number=EXAMPLE0001' =>
+        host.owned
+            ? {
+                'state': 'yours',
+                'device_id': 'dev_example',
+                'binding_generation': 7,
+              }
+            : {'state': 'available'},
+      '/api/pairings' => {
+        'pairing_id': attempt,
+        'expires_at': '2099-01-01T00:00:00Z',
+        'credential_envelope': base64Url.encode([
+          ...ascii.encode('BOTATOK1'),
+          ...List.filled(223, 1),
+        ]),
+      },
+      '/api/pairings/$attempt/confirm' => {
+        'state': 'paired',
+        'device_id': 'dev_example',
+        'binding_generation': 7,
+      },
+      '/api/devices/dev_example/grant' => {'grant_blob': 'grant'},
+      '/api/devices/dev_example/unpair' => {'state': 'unpaired'},
+      _ => fail('unexpected request'),
+    };
+  }
+
+  setUp(() async {
+    host = PreviewPlatform()..owned = true;
+    final client = BotaDeviceClient.forTesting(host);
+    await client.configure(
+      Administration().configuration(pairing: pairing.provisioningMaterial),
+    );
+    target = DeviceTarget(client, device, () => true);
+    bound = BoundTarget(
+      target,
+      deviceId: 'dev_example',
+      generation: 7,
+      verifyAccess: () => verifyBinding(target, request, 'dev_example', 7),
+      persistIntent: (step, id) async {
+        host.calls.add(step);
+      },
+    );
+  });
+  testWidgets('preview accepts an HTTPS origin and app token only', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: Preview()));
+    final address = find.byType(TextField).first;
+    final token = find.byType(TextField).last;
+    final next = find.text('Continue');
+    await tester.enterText(token, 'fixture');
+    for (final invalid in [
+      'http://example.invalid',
+      'https://account@example.invalid',
+      'https://example.invalid/path',
+      'https://example.invalid?query',
+    ]) {
+      await tester.enterText(address, invalid);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Enter your HTTPS'), findsOneWidget);
+    }
+    await tester.enterText(address, 'https://example.invalid');
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('Enable Bluetooth access'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+  test(
+    'new binding reads live credential state, removal uses nonce-bound grant',
+    () async {
+      host.owned = false;
+      final reply = await bindCurrent(
+        target,
+        pairing,
+        request,
+        (_, _) async {},
+      );
+      expect(reply['state'], 'paired');
+      host.owned = true;
+      await unbindCurrent(bound, request, userConfirmed: true);
+      expect(
+        host.calls,
+        containsAllInOrder([
+          'live pairing',
+          'provision',
+          'live pairing',
+          '/api/devices/dev_example/grant',
+          'clear',
+          'deviceCleared',
+          '/api/devices/dev_example/unpair',
+        ]),
+      );
+    },
+  );
+  test(
+    'all recording actions use exact activity UUID and fresh grant',
+    () async {
+      for (final command in Control.values) {
+        await record(
+          bound,
+          command,
+          selectedUuid: command == Control.start ? null : 'row',
+          authorize: (action, uuid, nonce) async {
+            expect(command, action);
+            expect(nonce, 'nonce');
+            return 'grant';
+          },
+        );
+      }
+      expect(host.phase, 'idle');
+      await expectLater(
+        record(
+          bound,
+          Control.stop,
+          selectedUuid: 'stale',
+          authorize: (_, _, _) async => fail('stale'),
+        ),
+        throwsStateError,
+      );
+    },
+  );
+  test('BLE and local Wi-Fi use only the v2 native route', () async {
+    final selected = (await encryptedCatalog(bound)).single;
+    for (final carrier in BotaUploadTransport.values) {
+      await syncEncrypted(
+        bound,
+        selected,
+        operationId: attempt,
+        transport: carrier,
+      );
+    }
+    expect(host.calls, containsAllInOrder(['ble', 'localWifi']));
+    expect(host.calls, isNot(contains('confirm')));
+  });
+  test(
+    'marked local selection keeps BLE and cannot open a handover journal',
+    () async {
+      host.marked = true;
+      final row = (await encryptedCatalog(bound)).single;
+      final dir = await Directory.systemTemp.createTemp('delivery-');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/capture');
+      final job = LocalDelivery(file, () => true, (_) async {});
+      await expectLater(
+        job.start(
+          bound,
+          row,
+          attempt,
+          AutoReconnect(target.client.devices, device.serialNumber, () => true),
+          (_) {},
+        ),
+        throwsStateError,
+      );
+      expect(file.existsSync(), isFalse);
+      await syncEncrypted(
+        bound,
+        row,
+        operationId: attempt,
+        transport: BotaUploadTransport.localWifi,
+      );
+      expect(host.calls.last, 'marked');
+    },
+  );
+
+  test(
+    'recover a journal after Bluetooth release and only confirm on the same binding',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('delivery-');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/capture');
+      var current = true;
+      LocalDelivery reopen() => LocalDelivery(file, () => current, (key) async {
+        expect(key.deviceId, 'dev_example');
+        expect(key.operationId, attempt);
+        if (!host.owned) throw StateError('Owner changed');
+      });
+      final row = (await encryptedCatalog(bound)).single;
+      final events = <BotaHandoverState>[];
+      final reconnect = AutoReconnect(
+        target.client.devices,
+        device.serialNumber,
+        () => true,
+      );
+      expect(
+        await reopen().start(bound, row, attempt, reconnect, events.add),
+        BotaDeliveryStatus.pendingUpload,
+      );
+      expect(events, [BotaHandoverState.pending, BotaHandoverState.active]);
+      expect(await reconnect.onConnection(null), isNull);
+      expect(await file.readAsString(), isNot(contains(row.ciphertextSha256)));
+      await expectLater(
+        reopen().start(bound, row, attempt, reconnect, events.add),
+        throwsStateError,
+      );
+      await expectLater(reopen().confirm(bound), throwsStateError);
+      current = false;
+      await expectLater(reopen().resume(target.client), throwsStateError);
+      current = true;
+      host.owned = false;
+      await expectLater(reopen().resume(target.client), throwsStateError);
+      host.owned = true;
+      expect(await reopen().resume(target.client), BotaDeliveryStatus.dormant);
+      expect(
+        await reopen().resume(target.client, wake: true),
+        BotaDeliveryStatus.pendingConfirmation,
+      );
+      final other = BoundTarget(
+        target,
+        deviceId: bound.deviceId,
+        generation: 8,
+        verifyAccess: () async {},
+        persistIntent: (_, _) async {},
+      );
+      await expectLater(reopen().confirm(other), throwsStateError);
+      expect(await reopen().confirm(bound), BotaDeliveryStatus.confirmed);
+      await expectLater(reopen().confirm(bound), throwsStateError);
+      expect(host.calls.where((e) => e == 'handover'), hasLength(1));
+      expect(host.calls.where((e) => e == 'receipt'), hasLength(1));
+    },
+  );
+  test(
+    'BLE firmware passes digest and grant and reports native progress',
+    () async {
+      final phases = <BotaFirmwarePhase>[];
+      await installFirmware(
+        bound,
+        const BotaFirmwareImage(
+          sourceId: 'source',
+          version: '2',
+          sizeBytes: 10,
+          crc32: 2,
+        ),
+        sha256: 'b' * 64,
+        otaGrant: (id) async => 'authorized',
+        showProgress: (progress) => phases.add(progress.phase),
+      );
+      expect(phases, [BotaFirmwarePhase.complete]);
+    },
+  );
+  test('diagnostics never acknowledge a foreign event', () async {
+    await expectLater(
+      diagnostics(bound, (_) async => ['other']),
+      throwsStateError,
+    );
+    expect(host.calls, isNot(contains('ack')));
+    await diagnostics(bound, (_) async => ['accepted']);
+    expect(host.calls.last, 'ack');
+  });
+}
+
+final class PreviewPlatform extends FakePlatform {
+  bool marked = false;
+  String phase = 'idle';
+  @override
+  Future<BotaPairingState> readPairingState(BotaConnectedDevice device) async {
+    calls.add('live pairing');
+    return owned ? BotaPairingState.paired : BotaPairingState.unpaired;
+  }
+
+  @override
+  Future<BotaDeprovisionResult> deprovisionAuthorized(
+    BotaConnectedDevice device, {
+    required BotaCommandGrant grant,
+  }) async {
+    expect(await grant('nonce'), 'grant');
+    calls.add('clear');
+    return const BotaDeprovisionResult(success: true);
+  }
+
+  @override
+  Future<BotaRecordingActivity?> readRecordingActivity(
+    BotaConnectedDevice device,
+  ) async => BotaRecordingActivity(
+    state: phase,
+    recordingUuid: phase == 'idle' ? null : 'row',
+    pauseSupported: true,
+  );
+  @override
+  Future<BotaRecordingControlResult> requestRecordingControl(
+    BotaConnectedDevice device,
+    String action,
+    String? uuid,
+    BotaCommandGrant grant,
+  ) async {
+    expect(await grant('nonce'), 'grant');
+    expect(uuid, action == 'start' ? null : 'row');
+    phase = switch (action) {
+      'pause' => 'paused',
+      'stop' => 'idle',
+      _ => 'recording',
+    };
+    return const BotaRecordingControlResult(success: true);
+  }
+
+  @override
+  Future<List<BotaEncryptedUploadV2Recording>> listEncryptedUploadV2Recordings(
+    BotaConnectedDevice device,
+  ) async => [
+    BotaEncryptedUploadV2Recording(
+      uuid: 'row',
+      generation: 3,
+      ciphertextLength: 10,
+      ciphertextSha256: 'a' * 64,
+      startedAtMs: 1,
+      durationMs: 100,
+      plaintextLength: 8,
+      storageFormat: 3,
+      markersRequired: marked,
+    ),
+  ];
+  @override
+  Future<void> syncEncryptedRecordingV2(
+    BotaConnectedDevice device,
+    BotaEncryptedUploadV2Recording recording, {
+    required String deviceId,
+    required int bindingGeneration,
+    required String operationId,
+    BotaUploadTransport transport = BotaUploadTransport.ble,
+  }) async {
+    expect(
+      [deviceId, bindingGeneration, recording.generation],
+      ['dev_example', 7, 3],
+    );
+    calls.add(recording.markersRequired ? 'marked' : transport.name);
+  }
+
+  @override
+  Future<BotaDeliveryStatus> startLocalWifiHandover(
+    BotaConnectedDevice device,
+    BotaEncryptedUploadV2Recording recording,
+    BotaLocalWifiDelivery delivery, {
+    void Function(BotaHandoverState)? onState,
+  }) async {
+    calls.add('handover');
+    onState?.call(BotaHandoverState.pending);
+    onState?.call(BotaHandoverState.active);
+    return BotaDeliveryStatus.pendingUpload;
+  }
+
+  @override
+  Future<BotaDeliveryStatus> resumeLocalWifiDelivery(
+    BotaLocalWifiDelivery delivery, {
+    bool wake = false,
+  }) async => wake
+      ? BotaDeliveryStatus.pendingConfirmation
+      : BotaDeliveryStatus.dormant;
+  @override
+  Future<BotaDeliveryStatus> confirmLocalWifiDelivery(
+    BotaConnectedDevice device,
+    BotaLocalWifiDelivery delivery,
+  ) async {
+    calls.add('receipt');
+    return BotaDeliveryStatus.confirmed;
+  }
+
+  @override
+  Stream<BotaFirmwareProgress> updateAuthorized(
+    BotaConnectedDevice device,
+    BotaFirmwareImage image, {
+    required String sha256,
+    required Future<String> Function() grant,
+  }) async* {
+    expect(sha256, 'b' * 64);
+    expect(await grant(), 'authorized');
+    yield const BotaFirmwareProgress(
+      phase: BotaFirmwarePhase.complete,
+      completedBytes: 10,
+      totalBytes: 10,
+    );
+  }
+
+  @override
+  Future<BotaDeviceDiagnosticsBatch> readDiagnosticEvents(
+    BotaConnectedDevice device,
+  ) async => BotaDeviceDiagnosticsBatch(
+    schemaVersion: 1,
+    events: const [
+      BotaDeviceDiagnosticEvent(
+        eventId: 'accepted',
+        eventType: 'test',
+        reasonCode: 'reason',
+        uptimeMs: 4,
+        signature: 'test',
+        firmwareBuildId: 'build',
+        subsystem: 'system',
+        stateBeforeEvent: 'idle',
+      ),
+    ],
+  );
+  @override
+  Future<void> acknowledgeDiagnosticEvents(
+    BotaConnectedDevice device, {
+    required List<String> acceptedEventIds,
+  }) async {
+    expect(acceptedEventIds, ['accepted']);
+    calls.add('ack');
+  }
+}

@@ -9,9 +9,15 @@ import 'package:permission_handler/permission_handler.dart';
 void main() => runApp(const MaterialApp(home: ConnectPage()));
 
 class ConnectPage extends StatefulWidget {
-  const ConnectPage({super.key, this.client, this.onCleanup});
+  const ConnectPage({super.key, this.client, this.onCleanup, this.wifiPanel});
   final BotaDeviceClient? client;
   final void Function(Future<void>)? onCleanup;
+  final Widget Function(
+    BotaDeviceClient client,
+    BotaConnectedDevice device,
+    bool enabled,
+  )?
+  wifiPanel;
   @override
   State<ConnectPage> createState() => _ConnectPageState();
 }
@@ -33,6 +39,7 @@ class _ConnectPageState extends State<ConnectPage> {
   Future<void>? configuring;
   Future<void>? cleanup;
   int connectionEpoch = 0;
+  bool countryConfirmed = false;
   String message = 'Read-only discovery and status. No API key required.';
 
   Future<void> run(Future<void> Function() action) async {
@@ -84,11 +91,20 @@ class _ConnectPageState extends State<ConnectPage> {
       (device) {
         if (mounted && !closing) {
           setState(() {
-            if (device == null || device.id != connected?.id) connectionEpoch++;
+            if (device == null || device != connected) {
+              connectionEpoch++;
+              countryConfirmed = false;
+            }
             if (connected != null && device == null) {
               message = 'Disconnected. Restore Bluetooth and reconnect.';
             }
             if (device != null) {
+              if (device.serialNumber != serial.text.trim() ||
+                  device.connectionState != BotaConnectionState.connected) {
+                connected = null;
+                message = 'Device identity changed. Close and reconnect.';
+                return;
+              }
               message = 'Verified serial: ${device.serialNumber}';
             }
             connected = device;
@@ -150,6 +166,40 @@ class _ConnectPageState extends State<ConnectPage> {
         }
       },
     );
+  }
+
+  Future<void> readWifi({required bool scanNetworks}) async {
+    final device = connected;
+    if (device == null ||
+        device.serialNumber != serial.text.trim() ||
+        device.connectionState != BotaConnectionState.connected ||
+        (scanNetworks && !countryConfirmed)) {
+      return;
+    }
+    final epoch = connectionEpoch;
+    String result;
+    try {
+      if (scanNetworks) {
+        final scan = await client.wifi.scan(device);
+        result = scan.networks.isEmpty
+            ? 'The device found no networks.'
+            : scan.networks
+                  .map(
+                    (network) =>
+                        '${network.ssid} · ${network.quality}%${network.isCurrent ? ' · current' : ''}',
+                  )
+                  .join('\n');
+      } else {
+        final status = await client.wifi.readStatus(device);
+        result =
+            'Wi-Fi ${status.state.name}${status.ssid == null ? '' : ' · ${status.ssid}'}';
+      }
+    } catch (_) {
+      result = 'Wi-Fi unavailable. Check device support and country setup.';
+    }
+    if (mounted && !closing && epoch == connectionEpoch) {
+      setState(() => message = result);
+    }
   }
 
   @override
@@ -289,7 +339,13 @@ class _ConnectPageState extends State<ConnectPage> {
                             serialNumber: expected,
                           );
                           if (mounted && epoch == connectionEpoch) {
+                            if (device.serialNumber != expected ||
+                                device.connectionState !=
+                                    BotaConnectionState.connected) {
+                              throw StateError('Device identity changed.');
+                            }
                             setState(() {
+                              countryConfirmed = false;
                               connected = device;
                               message =
                                   'Verified serial: ${device.serialNumber}';
@@ -316,16 +372,66 @@ class _ConnectPageState extends State<ConnectPage> {
                     }),
               child: const Text('Read status'),
             ),
+            if (connected != null && widget.wifiPanel != null)
+              KeyedSubtree(
+                key: ValueKey(connectionEpoch),
+                child: widget.wifiPanel!(client, connected!, !busy && !closing),
+              )
+            else if (connected != null) ...[
+              FilledButton(
+                onPressed: busy
+                    ? null
+                    : () => run(() => readWifi(scanNetworks: false)),
+                child: const Text('Read Wi-Fi status'),
+              ),
+              const Text(
+                'For setup, disconnect Bluetooth here, then use the React Native '
+                'binding example to apply the project country and join Wi-Fi. '
+                'Disconnect there, reconnect here and read Wi-Fi status. '
+                'Status alone cannot confirm the country.',
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: countryConfirmed,
+                onChanged: busy
+                    ? null
+                    : (value) =>
+                          setState(() => countryConfirmed = value == true),
+                title: const Text('I verified country setup for this device.'),
+              ),
+              FilledButton(
+                onPressed: busy || !countryConfirmed
+                    ? null
+                    : () => run(() => readWifi(scanNetworks: true)),
+                child: const Text('Scan Wi-Fi networks'),
+              ),
+            ],
             TextButton(
               onPressed: busy || connected == null
                   ? null
                   : () => run(() async {
                       try {
                         await client.devices.disconnect();
+                      } catch (_) {
+                        if (mounted && !closing) {
+                          setState(
+                            () => message =
+                                'Disconnect failed. Close the app before setup.',
+                          );
+                        }
+                        return;
                       } finally {
-                        if (mounted) setState(() => connected = null);
+                        if (mounted && !closing) {
+                          setState(() {
+                            connectionEpoch++;
+                            countryConfirmed = false;
+                            connected = null;
+                          });
+                        }
                       }
-                      if (mounted) setState(() => message = 'Disconnected.');
+                      if (mounted && !closing) {
+                        setState(() => message = 'Disconnected.');
+                      }
                     }),
               child: const Text('Disconnect'),
             ),

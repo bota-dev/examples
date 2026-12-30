@@ -98,3 +98,16 @@ test('a local symlink or Windows junction cannot disguise an outside link target
 test('malformed JSON reports a bounded diagnostic and a failure exit', () => fixture(({ write, check }) => {
   write('examples.json', '{invalid JSON'); rejects(check(), /examples.json must be valid JSON/);
 }));
+
+test('scenario references stay in their project and all local links must exist', () => fixture(({ first, write, index, check }) => {
+  const guide = first.path + '/SCENARIOS.md';
+  index([{ ...first, scenario_reference: 'README.md' }]);
+  rejects(check(), /Scenario guide\/path mismatch/);
+  index([{ ...first, scenario_reference: guide }]);
+  rejects(check(), /Missing local path/);
+  write(guide, '[Call](source.ts)\n');
+  rejects(check(), /Missing local path/);
+  write(first.path + '/source.ts', 'export {};\n');
+  const result = check();
+  assert.equal(result.status, 0, result.stderr);
+}));

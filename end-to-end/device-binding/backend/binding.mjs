@@ -16,6 +16,39 @@ const requireInput = (condition, message) => { if (!condition) fail(400, 'invali
 const requireAnswer = (condition) => {
   if (!condition) fail(502, 'bota_response_invalid', 'Bota returned an unexpected answer.');
 };
+const onlyFields = (input, names) => input && typeof input === 'object' && !Array.isArray(input) &&
+  Object.keys(input).every((name) => names.includes(name));
+const generation = (value) => Number.isSafeInteger(value) && value > 0;
+const firmware = (value) => typeof value === 'string' && /^[\x21-\x7e]{1,32}$/.test(value);
+const decimalId = (value) => typeof value === 'string' && /^[1-9][0-9]{0,19}$/.test(value) && BigInt(value) <= 0xffffffffffffffffn;
+const countryCode = (value) => typeof value === 'string' && /^[A-Z]{2}$/.test(value);
+
+// Return only the signed document and the metadata the SDK needs to deliver it.
+function countryConfig(value, bindingGeneration) {
+  if (value?.protocol_version !== 1 || value.binding_generation !== bindingGeneration ||
+      !countryCode(value.country_alpha2) || !decimalId(value.country_revision) || !firmware(value.expected_firmware_version) ||
+      value.document?.format !== 'bota-country-config-v1' || value.document.encoding !== 'base64url' ||
+      typeof value.document.data !== 'string' || !/^[A-Za-z0-9_-]{352}$/.test(value.document.data)) return undefined;
+  const { protocol_version, binding_generation, country_alpha2, country_revision, expected_firmware_version } = value;
+  const { format, encoding, data } = value.document;
+  return { protocol_version, binding_generation, country_alpha2, country_revision, expected_firmware_version,
+    document: { format, encoding, data } };
+}
+
+function validCountryState(state) {
+  if (state?.status === 'missing') return onlyFields(state, ['status']);
+  if (state?.status === 'applied') return onlyFields(state, ['status', 'country_alpha2', 'country_revision']) &&
+    countryCode(state.country_alpha2) && decimalId(state.country_revision);
+  return state?.status === 'failed' && onlyFields(state, ['status', 'attempted_revision', 'result']) &&
+    decimalId(state.attempted_revision) && Number.isInteger(state.result) && state.result > 0 && state.result <= 65535;
+}
+
+function base64Bytes(value, length) {
+  if (typeof value !== 'string' || value.length !== Math.ceil(length / 3) * 4) return false;
+  const bytes = Buffer.from(value, 'base64');
+  try { return bytes.length === length && bytes.some(Boolean) && bytes.toString('base64') === value; }
+  finally { bytes.fill(0); }
+}
 
 export function readConfig(env) {
   const requireSetting = (condition, name) => { if (!condition) throw new Error(`Check ${name} in .env.`); };
@@ -105,7 +138,9 @@ export class BindingService {
     this.checkSerial(serial);
     const device = await this.findBySerial(serial);
     if (!device || device.status === 'unbound') return { state: 'available', device_id: null };
-    return this.isMine(device) ? { state: 'yours', device_id: device.id } : { state: 'unavailable', device_id: null };
+    if (!this.isMine(device)) return { state: 'unavailable', device_id: null };
+    requireAnswer(generation(device.binding_generation));
+    return { state: 'yours', device_id: device.id, binding_generation: device.binding_generation };
   }
 
   checkSerial(serial) {
@@ -118,11 +153,10 @@ export class BindingService {
     requireInput(MODELS.includes(input.model), 'Send the model read from the device.');
     requireInput(/^[0-9a-f]{128}$/.test(input.pk_d ?? ''), 'Send the public key read from the device.');
     requireInput(typeof input.has_credential === 'boolean', 'Send whether the device already holds a credential.');
-    requireInput(input.firmware_version === undefined ||
-      (typeof input.firmware_version === 'string' && /^[\x21-\x7e]{1,32}$/.test(input.firmware_version)), 'Check the firmware version.');
+    requireInput(input.firmware_version === undefined || firmware(input.firmware_version), 'Check the firmware version.');
     return this.exclusive(input.serial_number, async () => {
       const device = await this.findBySerial(input.serial_number) ?? await this.register(input);
-      if (this.isMine(device)) fail(409, 'already_yours', 'This device is already paired with you. Unpair it first.');
+      if (this.isMine(device)) fail(409, 'already_yours', 'This device is already paired with you. Reconnect to check its status and set up Wi-Fi.');
       if (device.status !== 'unbound') fail(409, 'device_unavailable', 'This device is paired with someone else.');
       // Check before saving anything, so a refused attempt never counts as an earlier pairing.
       if (input.has_credential) this.requirePreviousPairing(device.id);
@@ -132,7 +166,8 @@ export class BindingService {
         bound = await this.bota('POST', `/devices/${device.id}/bind`, {
           end_user_id: this.config.endUserId, pk_d: input.pk_d,
           credential_delivery: 'hpke_v1', confirmation_mode: 'device',
-          ...(input.firmware_version ? { firmware_version: input.firmware_version } : {}),
+          // Country delivery needs a known device firmware version. The preview cannot be applied.
+          ...(input.firmware_version ? { firmware_version: input.firmware_version, country_protocol_version: 1 } : {}),
         });
       } catch (error) {
         if (error.botaStatus === 409) fail(409, 'device_unavailable', 'This device cannot be paired now.');
@@ -183,9 +218,68 @@ export class BindingService {
         this.setState(id, 'aborted');
         fail(409, 'pairing_ended', 'This pairing expired. Start again.');
       }
-      requireAnswer(device?.id === row.device_id && this.isMine(device) && Number.isSafeInteger(device.binding_generation));
+      requireAnswer(device?.id === row.device_id && this.isMine(device) && generation(device.binding_generation));
       this.setState(id, 'confirmed');
-      return { state: 'paired', device_id: device.id, binding_generation: device.binding_generation };
+      // A successful retry may omit the document. The app can recover through heartbeat.
+      return { state: 'paired', device_id: device.id, binding_generation: device.binding_generation,
+        country_config: countryConfig(device.country_config, device.binding_generation) };
+    });
+  }
+
+  /** Keep the generation captured on the phone. Never substitute a later binding. */
+  async withBinding(id, captured, work) {
+    requireInput(generation(captured), 'Send the binding generation from this connection.');
+    return this.exclusive(id, async () => {
+      const device = await this.requireMine(id);
+      if (!this.isMine(device)) fail(404, 'not_found', 'This device is not paired with you.');
+      if (device.binding_generation !== captured) fail(409, 'stale_binding', 'The pairing changed. Connect again.');
+      return work(device);
+    });
+  }
+
+  /** Relay only country synchronization from the verified Bluetooth connection. */
+  async syncCountry(id, input) {
+    requireInput(onlyFields(input, ['binding_generation', 'firmware_version', 'force', 'state']) &&
+      firmware(input.firmware_version) && (input.force === undefined || typeof input.force === 'boolean') &&
+      (input.state === undefined || validCountryState(input.state)), 'Check the country synchronization request.');
+    const { binding_generation, firmware_version, force = false, state } = input;
+    return this.withBinding(id, binding_generation, async () => {
+      const result = await this.bota('POST', `/devices/${id}/heartbeat`, {
+        connection_type: ['ble'], firmware_version,
+        country_sync: { protocol_version: 1, binding_generation, expected_end_user_id: this.config.endUserId, force, state },
+      });
+      if (result?.country_sync_result === 'stale_binding') fail(409, 'stale_binding', 'The pairing changed. Connect again.');
+      if (result?.country_sync_result !== 'accepted') fail(502, 'country_unavailable', 'Could not sync the project country.');
+      const config = countryConfig(result.country_config, binding_generation);
+      if (force || result.country_config !== undefined) requireAnswer(config?.expected_firmware_version === firmware_version);
+      return { country_sync_result: 'accepted', country_config: config };
+    });
+  }
+
+  /** One grant per action. Network names, passwords and saved profiles stay on the phone and device. */
+  async wifiGrant(id, input) {
+    requireInput(onlyFields(input, ['binding_generation', 'protocol_version', 'action', 'auth_nonce']) &&
+      [2, 3].includes(input.protocol_version) && ['set', 'disconnect', 'forget', 'list_saved'].includes(input.action) &&
+      typeof input.auth_nonce === 'string' && /^[0-9a-f]{32}$/.test(input.auth_nonce) && !/^0+$/.test(input.auth_nonce),
+      'Send the Wi-Fi protocol version, action and a fresh device nonce.');
+    const { binding_generation, protocol_version, action, auth_nonce } = input;
+    return this.withBinding(id, binding_generation, async (device) => {
+      let grant;
+      try {
+        grant = await this.bota('POST', `/devices/${id}/wifi-config/grant`, {
+          end_user_id: this.config.endUserId, binding_generation, protocol_version, action, auth_nonce,
+        });
+      } catch (error) {
+        if (error.code !== 'outcome_unknown') throw error;
+        fail(502, 'wifi_grant_unavailable', 'The grant did not arrive. Start again with a fresh device nonce.');
+      }
+      requireAnswer(grant?.format === `bota-wifi-config-v${protocol_version}` && grant.action === action &&
+        grant.auth_nonce === auth_nonce && grant.binding_generation === binding_generation &&
+        typeof device.serial_number === 'string' && grant.serial_number === device.serial_number &&
+        decimalId(grant.request_id) && typeof grant.expires_at === 'string' && Date.parse(grant.expires_at) > Date.now() &&
+        base64Bytes(grant.envelope_base64, protocol_version === 3 ? 541 : 509) && base64Bytes(grant.key_base64, 32));
+      const { format, envelope_base64, key_base64, request_id, serial_number, expires_at } = grant;
+      return { format, envelope_base64, key_base64, request_id, serial_number, expires_at, binding_generation, action, auth_nonce };
     });
   }
 

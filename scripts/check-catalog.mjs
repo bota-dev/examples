@@ -97,6 +97,11 @@ function main() {
       localPath(entry[field]);
       if (entry[field].endsWith('.md')) documents.add(entry[field]);
     }
+    if (entry.scenario_reference !== undefined) {
+      requireValue(entry.scenario_reference === `${entry.path}/SCENARIOS.md`,
+        `Scenario guide/path mismatch: ${entry.id}`);
+      documents.add(entry.scenario_reference);
+    }
     if (entry.workflow !== undefined) {
       requireValue(/^\.github\/workflows\/[^/]+\.ya?ml$/.test(entry.workflow),
         `Invalid workflow path: ${entry.id}`);
