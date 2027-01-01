@@ -28,6 +28,6 @@
     "typescript": "6.0.3"
   },
   "overrides": {
-    "minimatch": "11.0.14"
+    "minimatch": "11.0.25"
   }
 }
