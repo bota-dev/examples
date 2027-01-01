@@ -91,6 +91,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Without a cache every run downloads all build libraries, and Maven Central rate-limits it.
+          cache: gradle
+          cache-dependency-path: |
+            end-to-end/recordings/clients/flutter/android/**/*.gradle.kts
+            end-to-end/recordings/clients/flutter/android/gradle/wrapper/gradle-wrapper.properties
+            .github/workflows/react-native-recording-sync.yml
       - name: Install native media build tools
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1"'
       - name: Install Flutter 3.47.5
