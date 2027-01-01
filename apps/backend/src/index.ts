@@ -92,6 +92,15 @@ async function findDeviceBySerialNumber(serialNumber: string): Promise<any | nul
   return page.data?.find((device) => device.serial_number === serialNumber) ?? null;
 }
 
+// These ids go into a Bota API path, so an id like `..` would reach another API route.
+const idPatterns = { deviceId: /^dev_[A-Za-z0-9]+$/, recordingId: /^rec_[A-Za-z0-9]+$/ };
+for (const [name, pattern] of Object.entries(idPatterns)) {
+  app.param(name, (_req, res, next, id) => {
+    if (pattern.test(id)) next();
+    else res.status(400).json({ error: `Invalid ${name}` });
+  });
+}
+
 app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
