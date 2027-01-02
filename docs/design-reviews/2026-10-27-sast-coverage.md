@@ -53,10 +53,10 @@ unchanged.
 | [app-sdk/android-device-connect/app/src/main/AndroidManifest.xml](../../app-sdk/android-device-connect/app/src/main/AndroidManifest.xml) | 11 | Android launcher |
 | [app-sdk/android-recording-catalog/app/src/main/AndroidManifest.xml](../../app-sdk/android-recording-catalog/app/src/main/AndroidManifest.xml) | 11 | Android launcher |
 | [end-to-end/recordings/clients/android-kotlin/app/src/main/AndroidManifest.xml](../../end-to-end/recordings/clients/android-kotlin/app/src/main/AndroidManifest.xml) | 10 | Android launcher |
-| [apps/backend/src/index.ts](../../apps/backend/src/index.ts) | 124 | Device registration API path |
-| [apps/backend/src/index.ts](../../apps/backend/src/index.ts) | 149 | Device binding API path |
-| [apps/backend/src/index.ts](../../apps/backend/src/index.ts) | 204 | Recording upload URL API path |
-| [apps/backend/src/index.ts](../../apps/backend/src/index.ts) | 230 | Recording completion API path |
+| [apps/backend/src/index.ts](../../apps/backend/src/index.ts) | 133 | Device registration API path |
+| [apps/backend/src/index.ts](../../apps/backend/src/index.ts) | 158 | Device binding API path |
+| [apps/backend/src/index.ts](../../apps/backend/src/index.ts) | 213 | Recording upload URL API path |
+| [apps/backend/src/index.ts](../../apps/backend/src/index.ts) | 239 | Recording completion API path |
 
 The four legacy TypeScript matches are generic `bota<any>` calls whose template
 arguments are API paths passed to Node's [Fetch API](https://nodejs.org/api/globals.html#fetch).

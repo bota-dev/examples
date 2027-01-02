@@ -224,9 +224,9 @@
     },
     {
       "path": "apps/backend/src/index.ts",
-      "line": 124,
+      "line": 133,
       "rule_id": "javascript.express.security.injection.raw-html-format.raw-html-format",
-      "source_sha256": "53e61a1c23391e299911c28849551f16ae3d0965567dd0c6f878b74882e91d79",
+      "source_sha256": "183305297aab1e7c5fc7be6dacd8dbc4af7189f8c59c060d979e89986578a16d",
       "reviewed_site": "const bound = await bota<any>(`/devices/${device.id}/bind`, {",
       "decision": "not_applicable_at_reviewed_site",
       "reason": "TypeScript generic call API-path argument enters bota<T> then Fetch; JSON.parse/res.json handle responses; no HTML construction or rendering sink. Legacy caller authentication/ownership limits remain separate.",
@@ -235,20 +235,20 @@
     },
     {
       "path": "apps/backend/src/index.ts",
-      "line": 149,
+      "line": 158,
       "rule_id": "javascript.express.security.injection.raw-html-format.raw-html-format",
-      "source_sha256": "53e61a1c23391e299911c28849551f16ae3d0965567dd0c6f878b74882e91d79",
+      "source_sha256": "183305297aab1e7c5fc7be6dacd8dbc4af7189f8c59c060d979e89986578a16d",
       "reviewed_site": "const bound = await bota<any>(`/devices/${req.params.deviceId}/bind`, {",
       "decision": "not_applicable_at_reviewed_site",
-      "reason": "TypeScript generic call API-path argument enters bota<T> then Fetch; JSON.parse/res.json handle responses; no HTML construction or rendering sink. Legacy caller authentication/ownership limits remain separate.",
+      "reason": "TypeScript generic call API-path argument enters bota<T> then Fetch; JSON.parse/res.json handle responses; no HTML construction or rendering sink. app.param checks the ID format before it enters the path. Legacy caller authentication/ownership limits remain separate.",
       "contract": "https://nodejs.org/api/globals.html#fetch",
       "response_contract": "https://expressjs.com/en/4x/api.html#res.json"
     },
     {
       "path": "apps/backend/src/index.ts",
-      "line": 204,
+      "line": 213,
       "rule_id": "javascript.express.security.injection.raw-html-format.raw-html-format",
-      "source_sha256": "53e61a1c23391e299911c28849551f16ae3d0965567dd0c6f878b74882e91d79",
+      "source_sha256": "183305297aab1e7c5fc7be6dacd8dbc4af7189f8c59c060d979e89986578a16d",
       "reviewed_site": "const upload = await bota<any>(`/recordings/${recording.id}/upload-url`, {",
       "decision": "not_applicable_at_reviewed_site",
       "reason": "TypeScript generic call API-path argument enters bota<T> then Fetch; JSON.parse/res.json handle responses; no HTML construction or rendering sink. Legacy caller authentication/ownership limits remain separate.",
@@ -257,12 +257,12 @@
     },
     {
       "path": "apps/backend/src/index.ts",
-      "line": 230,
+      "line": 239,
       "rule_id": "javascript.express.security.injection.raw-html-format.raw-html-format",
-      "source_sha256": "53e61a1c23391e299911c28849551f16ae3d0965567dd0c6f878b74882e91d79",
+      "source_sha256": "183305297aab1e7c5fc7be6dacd8dbc4af7189f8c59c060d979e89986578a16d",
       "reviewed_site": "const recording = await bota<any>(`/recordings/${req.params.recordingId}/upload-complete`, {",
       "decision": "not_applicable_at_reviewed_site",
-      "reason": "TypeScript generic call API-path argument enters bota<T> then Fetch; JSON.parse/res.json handle responses; no HTML construction or rendering sink. Legacy caller authentication/ownership limits remain separate.",
+      "reason": "TypeScript generic call API-path argument enters bota<T> then Fetch; JSON.parse/res.json handle responses; no HTML construction or rendering sink. app.param checks the ID format before it enters the path. Legacy caller authentication/ownership limits remain separate.",
       "contract": "https://nodejs.org/api/globals.html#fetch",
       "response_contract": "https://expressjs.com/en/4x/api.html#res.json"
     }
